@@ -1,0 +1,29 @@
+# Supabase setup for HandyFix
+
+The initial schema is in `migrations/20261130000000_initial_schema.sql`. It creates the three tables, row-level security policies, staff status permissions, and the public `submit_enquiry` and `lookup_enquiry` functions.
+
+## Before applying
+
+The project is intended to reuse the existing Supabase project `HandyFix` (`npcezxyyhgbycdekioix`). Its existing database objects have not been inspected from this workspace. **Review the target project's table list and migration history first.** The migration uses `create table if not exists`; if any of these tables already exist with different columns or policies, reconcile them before running it. Do not run this against another project by mistake.
+
+Apply the migration from the Supabase SQL Editor or with the Supabase CLI after linking it to the confirmed project. Check that the SQL completes successfully and that `profiles`, `enquiries`, and `job_updates` all have RLS enabled. Public users receive no direct table access; they can only call the two limited functions.
+
+## First admin
+
+1. In Supabase Authentication, create the owner's user account. Do not put the password in the repository or send it here.
+2. Copy that auth user's UUID from the dashboard.
+3. In the SQL Editor, insert the matching profile, replacing the two placeholders:
+
+   ```sql
+   insert into public.profiles (id, full_name, role, skill)
+   values ('AUTH_USER_UUID', 'Mr Godwin Aghedo', 'admin', 'both');
+   ```
+
+4. Turn off public email sign-ups in the Authentication settings. Staff accounts should only be created by the admin workflow after it is built.
+5. Set the Auth site URL to the deployed Vercel URL when one exists; add the exact local and deployed redirect URLs needed for sign-in.
+
+## Environment variables
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in local `.env.local` and Vercel. The service role key is not needed for public request submission and must remain server-only for later staff-account administration. Never commit real values.
+
+The migration is prepared locally only. It has not been applied to the connected Supabase project, and the first admin and Auth settings have not been changed.
