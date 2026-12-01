@@ -26,4 +26,4 @@ The floating HandyFix chat launcher is enabled when `NEXT_PUBLIC_BOTPRESS_CONFIG
 
 ## Google Maps
 
-The landing page shows an embedded Google Map centered on Benin City when `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY` is configured. Create a Google Maps Embed API key, restrict it to the Maps Embed API and the website referrers, then add it to `.env.local` and the Vercel project environment. Without a key, visitors still get a direct Google Maps link.
+The landing page embeds the Google Maps view for Benin City supplied for this project. The map is lazy-loaded and adapts to the page width.
