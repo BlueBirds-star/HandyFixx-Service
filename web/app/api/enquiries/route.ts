@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendCustomerSms } from "@/lib/customer-sms";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+0-9() .-]+$/;
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
   const phone = typeof values.phone === "string" ? values.phone.trim() : "";
   const service = values.service;
   const isEmergency = values.isEmergency === true;
+  const smsConsent = values.smsConsent === true;
 
   if (
     fullName.length < 1 || fullName.length > 120 ||
@@ -54,6 +56,7 @@ export async function POST(request: Request) {
         p_phone: phone,
         p_service: service,
         p_is_emergency: isEmergency,
+        p_sms_consent: smsConsent,
       }),
       cache: "no-store",
     });
@@ -67,7 +70,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "We couldn’t confirm your request. Please try again or contact HandyFix." }, { status: 502 });
     }
 
-    return NextResponse.json({ code }, { status: 201 });
+    const smsStatus = await sendCustomerSms({
+      phone,
+      consent: smsConsent,
+      message: `HandyFix: We received your ${String(service).toLowerCase()} request. Tracking code: ${code}.`,
+    });
+    return NextResponse.json({ code, smsStatus }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "We couldn’t send your request just now. Please try again or contact HandyFix." }, { status: 502 });
   }

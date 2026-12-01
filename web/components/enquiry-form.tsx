@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { contact } from "@/content/site";
 
-type RequestResult = { code: string; trackingUrl: string };
+type RequestResult = { code: string; trackingUrl: string; smsStatus?: string };
 
 export function EnquiryForm() {
   const [result, setResult] = useState<RequestResult | null>(null);
@@ -24,6 +24,7 @@ export function EnquiryForm() {
       phone: data.get("phone"),
       service: data.get("service"),
       isEmergency: data.get("isEmergency") === "on",
+      smsConsent: data.get("smsConsent") === "on",
     };
 
     try {
@@ -32,12 +33,12 @@ export function EnquiryForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const body: { code?: string; error?: string } = await response.json();
+      const body: { code?: string; error?: string; smsStatus?: string } = await response.json();
       if (!response.ok || !body.code) {
         setError(body.error ?? "We couldn’t send your request. Please try again.");
         return;
       }
-      setResult({ code: body.code, trackingUrl: `/track/${body.code}` });
+      setResult({ code: body.code, trackingUrl: `/track/${body.code}`, smsStatus: body.smsStatus });
       form.reset();
     } catch {
       setError("We couldn’t connect. Your details are still here; please try again.");
@@ -54,6 +55,8 @@ export function EnquiryForm() {
         <h3>Thanks. We’ve got your request.</h3>
         <p>Keep this tracking code to check for updates:</p>
         <p className="enquiry-success__code">{result.code}</p>
+        {result.smsStatus === "submitted" && <p>SMS updates are enabled for this request. We’ll send further updates to this number.</p>}
+        {(result.smsStatus === "failed" || result.smsStatus === "not_configured") && <p>SMS updates are temporarily unavailable. You can still follow your request using the tracking code above.</p>}
         <a className="button button--primary" href={result.trackingUrl}>View your request updates</a>
         <p className="enquiry-success__help">For urgent help, call {" "}
           <a href={contact.emergencyHref}>{contact.emergencyNumber}</a> (calls only, {contact.emergencyHours}).
@@ -85,12 +88,16 @@ export function EnquiryForm() {
           <small>If a socket is sparking, keep clear and do not touch the socket, connected appliances or exposed wires. If there is a fire or immediate danger, leave the area and contact emergency services. For urgent HandyFix help, call {contact.emergencyNumber} (calls only, {contact.emergencyHours}). Emergency call-outs cost more; the price is discussed after the technician sees the job.</small>
         </span>
       </label>
+      <label className="enquiry-form__consent">
+        <input name="smsConsent" type="checkbox" />
+        <span>I agree to receive SMS updates about this service request. This is optional and not required to submit the request; standard message rates may apply.</span>
+      </label>
       <p className="enquiry-form__pricing">We see the job first, then tell you the cost.</p>
       {error && <p className="enquiry-form__error" role="alert">{error}</p>}
       <button className="button button--primary enquiry-form__submit" type="submit" disabled={submitting}>
         {submitting ? "Sending request…" : "Send request"}
       </button>
-      <p className="enquiry-form__privacy">Your contact details are used to follow up about this request.</p>
+      <p className="enquiry-form__privacy">SMS updates are sent only if you opt in above. You can contact HandyFix to stop receiving updates.</p>
     </form>
   );
 }

@@ -8,6 +8,10 @@ The additive migration `migrations/20261202000000_add_request_deletion_updates.s
 
 The additive migration `migrations/20261203000000_technician_accept_decline.sql` lets technicians accept an assigned job or decline it. A decline returns the request to the admin's Assigned Requests section for reassignment, without losing customer details or history. Acceptance and reassignment messages are added to the customer's tracking timeline. Apply it before using the technician accept/decline actions.
 
+The additive migration `migrations/20261204000000_customer_sms_consent.sql` stores an optional SMS opt-in on new requests and updates the public request submission function. Customers who do not opt in continue to receive tracking-page updates only; existing requests default to no SMS consent.
+
+Customer SMS is sent through Termii's transactional DND route. Set `TERMII_API_BASE_URL`, `TERMII_API_KEY`, and `TERMII_SENDER_ID` as server-only variables in local `.env.local` and the hosting environment. Use the exact account-specific base URL shown in the Termii dashboard and a registered 3–11 character sender ID. Termii requires DND transactional route activation for an account; request activation from Termii support before expecting delivery. SMS service updates are sent only for requests with recorded consent.
+
 ## Before applying
 
 The project is intended to reuse the existing Supabase project `HandyFix` (`npcezxyyhgbycdekioix`). Its existing database objects have not been inspected from this workspace. **Review the target project's table list and migration history first.** The migration uses `create table if not exists`; if any of these tables already exist with different columns or policies, reconcile them before running it. Do not run this against another project by mistake.

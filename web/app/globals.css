@@ -480,6 +480,9 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .site-sticky-header--theme-only .theme-toggle { width: auto; min-height: 40px; padding: 0 12px; flex: 0 0 auto; font-size: 13px; }
 .site-sticky-header-spacer--compact { height: 56px; }
 
+.enquiry-form__consent { display: flex; align-items: flex-start; gap: 10px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 7px; background: var(--background); color: var(--muted); cursor: pointer; font-size: 12px; line-height: 1.6; }
+.enquiry-form__consent input { width: 18px; height: 18px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--accent); }
+
 @media (max-width: 340px) {
   .site-sticky-header--theme-only .site-header { padding-inline: 8px; gap: 6px; }
   .site-sticky-header--theme-only .staff-header-brand { gap: 6px; }

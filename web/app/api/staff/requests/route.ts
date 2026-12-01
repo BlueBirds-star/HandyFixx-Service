@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStaffContext, supabaseConfig } from "@/lib/staff-auth";
+import { customerStatusSms, sendCustomerSms } from "@/lib/customer-sms";
 
 type Values = Record<string, unknown>;
 const isId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
@@ -21,10 +22,10 @@ export async function POST(request: Request) {
   if (!isId(enquiryId)) return NextResponse.json({ error: "That request could not be found." }, { status: 400 });
   const base = `${config.url}/rest/v1/enquiries`;
   const headers = { apikey: config.anonKey, Authorization: `Bearer ${staff.accessToken}` };
-  const idQuery = new URLSearchParams({ select: "id,status,assigned_to,service", id: `eq.${enquiryId}`, limit: "1" });
+  const idQuery = new URLSearchParams({ select: "id,code,phone,sms_consent,status,assigned_to,service", id: `eq.${enquiryId}`, limit: "1" });
   const currentResponse = await fetch(`${base}?${idQuery}`, { headers, cache: "no-store" });
   if (!currentResponse.ok) return NextResponse.json({ error: "Could not check the current request status." }, { status: 502 });
-  const currentRows = (await currentResponse.json()) as { id: string; status: string; assigned_to: string | null; service: string }[];
+  const currentRows = (await currentResponse.json()) as { id: string; code: string; phone: string; sms_consent: boolean; status: string; assigned_to: string | null; service: string }[];
   const current = currentRows[0];
   if (!current) return NextResponse.json({ error: "That request could not be found." }, { status: 404 });
 
@@ -49,9 +50,9 @@ export async function POST(request: Request) {
     else if (action === "accept" && current.status === "assigned") patch = { status: "confirmed" };
     else if (action !== "advance") return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
     else {
-    const nextByStatus: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "working", working: "done" };
-    if (values.nextStatus !== nextByStatus[current.status]) return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
-    patch = { status: nextByStatus[current.status] };
+      const nextByStatus: Record<string, string> = { confirmed: "on_the_way", on_the_way: "working", working: "done" };
+      if (values.nextStatus !== nextByStatus[current.status]) return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
+      patch = { status: nextByStatus[current.status] };
     }
   }
 
@@ -61,5 +62,9 @@ export async function POST(request: Request) {
   if (!response.ok) return NextResponse.json({ error: "The update was blocked. Refresh the page and try again." }, { status: response.status === 401 ? 401 : 409 });
   const rows = (await response.json()) as unknown[];
   if (!rows.length) return NextResponse.json({ error: "The request changed. Refresh the page and try again." }, { status: 409 });
-  return NextResponse.json({ ok: true });
+  const smsMessage = typeof patch.status === "string" ? customerStatusSms(current.code, patch.status) : null;
+  const smsStatus = smsMessage
+    ? await sendCustomerSms({ phone: current.phone, consent: current.sms_consent, message: smsMessage })
+    : "not_consented";
+  return NextResponse.json({ ok: true, smsStatus });
 }

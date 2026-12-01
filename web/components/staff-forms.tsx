@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { CustomerSmsStatus } from "@/lib/customer-sms";
 
 export function LoginForm() {
   const [error, setError] = useState("");
@@ -32,10 +33,11 @@ export type StaffJob = { id: string; code: string; full_name: string; email?: st
 export type StaffTechnician = { id: string; full_name: string; skill: string; active: boolean };
 export type AdminView = "add-technician" | "client-requests" | "assigned-requests";
 
-async function sendStaffAction(path: string, body: Record<string, string>) {
+async function sendStaffAction(path: string, body: Record<string, string>): Promise<{ smsStatus?: CustomerSmsStatus }> {
   const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const result = (await response.json()) as { error?: string };
+  const result = (await response.json()) as { error?: string; smsStatus?: CustomerSmsStatus };
   if (!response.ok) throw new Error(result.error ?? "The update could not be saved.");
+  return result;
 }
 
 export function StaffActions({ role, jobs, technicians, adminView }: { role: "admin" | "technician"; jobs: StaffJob[]; technicians: StaffTechnician[]; adminView?: AdminView }) {
@@ -49,14 +51,22 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   async function act(key: string, body: Record<string, string>) {
     setBusy(key); setError(""); setMessage("");
     try {
-      await sendStaffAction("/api/staff/requests", body);
-      setMessage(body.action === "accept"
+      const result = await sendStaffAction("/api/staff/requests", body);
+      const actionMessage = body.action === "accept"
         ? "Request accepted. The customer can see the update on their tracking page."
         : body.action === "decline"
           ? "Request returned to the admin for reassignment."
         : body.action === "delete"
           ? "Request deleted and removed from the client request dashboard."
-          : "Saved. The request timeline has been updated.");
+          : "Saved. The request timeline has been updated.";
+      const smsMessage = result.smsStatus === "submitted"
+        ? " The update was submitted to the SMS provider."
+        : result.smsStatus === "failed" || result.smsStatus === "not_configured"
+          ? " SMS could not be sent; the update is still on the tracking page."
+          : result.smsStatus === "not_consented"
+            ? " The customer did not opt in to SMS; the update is on the tracking page."
+            : "";
+      setMessage(actionMessage + smsMessage);
       if (body.action === "delete") setDeletedRequestIds((current) => new Set(current).add(key));
       router.refresh();
     }
