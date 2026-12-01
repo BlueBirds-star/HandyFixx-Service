@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function IntroVideoGate({ children }: { children: ReactNode }) {
+export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; afterIntro?: ReactNode }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isOpen, setIsOpen] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -83,6 +83,7 @@ export function IntroVideoGate({ children }: { children: ReactNode }) {
           </div>
         </section>
       )}
+      {!isOpen && afterIntro}
     </>
   );
 }
