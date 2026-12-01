@@ -25,6 +25,7 @@ export function EnquiryForm() {
       service: data.get("service"),
       isEmergency: data.get("isEmergency") === "on",
       smsConsent: data.get("smsConsent") === "on",
+      privacyAcknowledged: data.get("privacyAcknowledged") === "on",
     };
 
     try {
@@ -91,6 +92,10 @@ export function EnquiryForm() {
       <label className="enquiry-form__consent">
         <input name="smsConsent" type="checkbox" />
         <span>I agree to receive SMS updates about this service request. This is optional and not required to submit the request; standard message rates may apply.</span>
+      </label>
+      <label className="enquiry-form__privacy-consent">
+        <input name="privacyAcknowledged" type="checkbox" required />
+        <span>I have read and accept the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>. I understand HandyFix will use my details to handle and follow up on this request. SMS updates are optional and require a separate opt-in.</span>
       </label>
       <p className="enquiry-form__pricing">We see the job first, then tell you the cost.</p>
       {error && <p className="enquiry-form__error" role="alert">{error}</p>}

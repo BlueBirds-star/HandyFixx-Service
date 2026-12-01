@@ -24,6 +24,11 @@ export async function POST(request: Request) {
   const service = values.service;
   const isEmergency = values.isEmergency === true;
   const smsConsent = values.smsConsent === true;
+  const privacyAcknowledged = values.privacyAcknowledged === true;
+
+  if (!privacyAcknowledged) {
+    return NextResponse.json({ error: "Please read and acknowledge the Privacy Notice before sending your request." }, { status: 400 });
+  }
 
   if (
     fullName.length < 1 || fullName.length > 120 ||
