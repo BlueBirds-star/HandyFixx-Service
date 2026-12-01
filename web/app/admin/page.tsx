@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getStaffContext, staffSessionNeedsRefresh, supabaseConfig } from "@/lib/staff-auth";
 import { StaffActions, StaffJob, StaffLogout, StaffTechnician } from "@/components/staff-forms";
+import { SiteHeader } from "@/components/site-header";
 
 type Enquiry = Omit<StaffJob, "updates">;
 
@@ -35,5 +36,5 @@ async function AdminContent() {
 }
 
 export default function AdminPage() {
-  return <Suspense fallback={<main className="staff-page"><p>Loading admin workspace…</p></main>}><AdminContent /></Suspense>;
+  return <><SiteHeader /><Suspense fallback={<main className="staff-page"><p>Loading admin workspace…</p></main>}><AdminContent /></Suspense></>;
 }

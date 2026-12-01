@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { TrackingResult } from "@/components/tracking-result";
+import { SiteHeader } from "@/components/site-header";
 
 type TrackedRequestPageProps = Pick<PageProps<"/track/[code]">, "params">;
 
@@ -16,11 +17,14 @@ async function TrackedRequest({ params }: TrackedRequestPageProps) {
 
 export default function TrackedRequestPage({ params }: TrackedRequestPageProps) {
   return (
+    <>
+    <SiteHeader />
     <main className="tracking-page section-wrap">
       <Link className="tracking-home-link" href="/">← Back to HandyFix</Link>
       <Suspense fallback={<section className="tracking-card" role="status">Loading your request…</section>}>
         <TrackedRequest params={params} />
       </Suspense>
     </main>
+    </>
   );
 }

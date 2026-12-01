@@ -4,10 +4,13 @@ import { HeroSlideshow } from "@/components/hero-slideshow";
 import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { LocationMap } from "@/components/location-map";
 import { IntroVideoGate } from "@/components/intro-video-gate";
+import { SiteHeader } from "@/components/site-header";
 import { contact, businessFacts, emergencyCopy, faqs, homepageCopy, services } from "@/content/site";
 
 export default function Home() {
   return (
+    <>
+    <SiteHeader />
     <IntroVideoGate>
     <main className="home-page">
       <section className="hero section-wrap" aria-labelledby="hero-title">
@@ -65,5 +68,6 @@ export default function Home() {
       <footer className="site-footer"><div className="section-wrap site-footer__inner"><Link className="footer-brand" href="/" aria-label="HandyFix Services home"><Image src="/images/brand/handyfix-logo-full.webp" alt="HandyFix Services" width={600} height={400} /></Link><p>{homepageCopy.footer}</p><div className="footer-links"><a href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>Business: {contact.whatsappNumber}</a><a href={contact.emergencyHref}>Emergency (calls only): {contact.emergencyNumber}</a></div><small>{homepageCopy.imageDisclosure}</small></div></footer>
     </main>
     </IntroVideoGate>
+    </>
   );
 }

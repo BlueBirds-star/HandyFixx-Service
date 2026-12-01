@@ -6,7 +6,10 @@ import { useEffect, useRef } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { contact, emergencyCopy } from "@/content/site";
 
-export function SiteHeader() {
+type SiteHeaderProps = { variant?: "full" | "theme-only" };
+
+export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
+  const themeOnly = variant === "theme-only";
   const headerRef = useRef<HTMLElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
 
@@ -27,8 +30,14 @@ export function SiteHeader() {
 
   return (
     <>
-    <header ref={headerRef} className="site-sticky-header">
+    <header ref={headerRef} className={`site-sticky-header${themeOnly ? " site-sticky-header--theme-only" : ""}`}>
       <div className="site-header">
+        {themeOnly ? (
+          <nav className="header-actions" aria-label="Appearance settings">
+            <ThemeToggle />
+          </nav>
+        ) : (
+          <>
         <Link className="brand" href="/" aria-label="HandyFix Services home">
           <Image
             className="brand__mark"
@@ -50,13 +59,17 @@ export function SiteHeader() {
           </Link>
           <ThemeToggle />
         </nav>
+          </>
+        )}
       </div>
-      <div className="emergency-strip" role="region" aria-label="Emergency help">
-        <p><strong>Need urgent help?</strong> Call-only emergency line · {emergencyCopy.hours}</p>
-        <a href={contact.emergencyHref}>Call {contact.emergencyNumber}</a>
-      </div>
+      {!themeOnly && (
+        <div className="emergency-strip" role="region" aria-label="Emergency help">
+          <p><strong>Need urgent help?</strong> Call-only emergency line · {emergencyCopy.hours}</p>
+          <a href={contact.emergencyHref}>Call {contact.emergencyNumber}</a>
+        </div>
+      )}
     </header>
-    <div ref={spacerRef} className="site-sticky-header-spacer" aria-hidden="true" />
+    <div ref={spacerRef} className={`site-sticky-header-spacer${themeOnly ? " site-sticky-header-spacer--compact" : ""}`} aria-hidden="true" />
     </>
   );
 }

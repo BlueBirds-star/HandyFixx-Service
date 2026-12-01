@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getStaffContext } from "@/lib/staff-auth";
 import { LoginForm } from "@/components/staff-forms";
+import { SiteHeader } from "@/components/site-header";
 
 type LoginProps = { searchParams: Promise<{ expired?: string }> };
 
@@ -13,5 +14,5 @@ async function LoginContent({ searchParams }: LoginProps) {
 }
 
 export default function LoginPage(props: LoginProps) {
-  return <Suspense fallback={<main className="staff-page"><p>Loading staff sign-in…</p></main>}><LoginContent {...props} /></Suspense>;
+  return <><SiteHeader variant="theme-only" /><Suspense fallback={<main className="staff-page"><p>Loading staff sign-in…</p></main>}><LoginContent {...props} /></Suspense></>;
 }

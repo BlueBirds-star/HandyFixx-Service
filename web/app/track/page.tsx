@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { TrackingResult } from "@/components/tracking-result";
+import { SiteHeader } from "@/components/site-header";
 
 type TrackPageProps = {
   searchParams: Promise<{ code?: string | string[] }>;
@@ -38,8 +39,11 @@ async function TrackingSearch({ searchParams }: TrackPageProps) {
 
 export default function TrackPage({ searchParams }: TrackPageProps) {
   return (
+    <>
+      <SiteHeader />
     <Suspense fallback={<main className="tracking-page section-wrap"><TrackingLookupForm /></main>}>
       <TrackingSearch searchParams={searchParams} />
     </Suspense>
+    </>
   );
 }

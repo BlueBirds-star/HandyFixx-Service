@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getStaffContext, staffSessionNeedsRefresh, supabaseConfig } from "@/lib/staff-auth";
 import { StaffActions, StaffJob, StaffLogout } from "@/components/staff-forms";
+import { SiteHeader } from "@/components/site-header";
 
 async function TechnicianContent() {
   const staff = await getStaffContext();
@@ -26,5 +27,5 @@ async function TechnicianContent() {
 }
 
 export default function TechnicianPage() {
-  return <Suspense fallback={<main className="staff-page"><p>Loading technician workspace…</p></main>}><TechnicianContent /></Suspense>;
+  return <><SiteHeader /><Suspense fallback={<main className="staff-page"><p>Loading technician workspace…</p></main>}><TechnicianContent /></Suspense></>;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryForm } from "@/components/enquiry-form";
+import { SiteHeader } from "@/components/site-header";
 import { contact, homepageCopy } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 
 export default function RequestPage() {
   return (
+    <>
+    <SiteHeader />
     <main className="request-page section-wrap">
       <Link className="tracking-home-link" href="/">← Back to home</Link>
       <div className="request-page__layout">
@@ -29,5 +32,6 @@ export default function RequestPage() {
         </section>
       </div>
     </main>
+    </>
   );
 }

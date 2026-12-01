@@ -455,11 +455,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .header-staff-link { gap: 4px; }
 }
 
-.app-shell:has(.staff-login) .site-sticky-header-spacer { height: 56px; }
-.app-shell:has(.staff-login) .site-header { min-height: 56px; padding: 8px clamp(20px, 5vw, 72px); display: flex; justify-content: flex-end; gap: 0; border-bottom: 1px solid var(--border); }
-.app-shell:has(.staff-login) .brand,
-.app-shell:has(.staff-login) .header-whatsapp,
-.app-shell:has(.staff-login) .header-staff-link,
-.app-shell:has(.staff-login) .emergency-strip { display: none; }
-.app-shell:has(.staff-login) .header-actions { width: auto; justify-content: flex-end; }
-.app-shell:has(.staff-login) .theme-toggle { width: auto; min-height: 40px; padding: 0 12px; flex: 0 0 auto; font-size: 13px; }
+.site-sticky-header--theme-only .site-header { min-height: 56px; padding: 8px clamp(20px, 5vw, 72px); display: flex; justify-content: flex-end; gap: 0; border-bottom: 1px solid var(--border); }
+.site-sticky-header--theme-only .header-actions { width: auto; justify-content: flex-end; }
+.site-sticky-header--theme-only .theme-toggle { width: auto; min-height: 40px; padding: 0 12px; flex: 0 0 auto; font-size: 13px; }
+.site-sticky-header-spacer--compact { height: 56px; }
