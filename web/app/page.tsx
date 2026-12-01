@@ -51,7 +51,7 @@ export default function Home() {
       <section className="service-area section-wrap">
         <div><p className="eyebrow">Our home base</p><h2>Based in Oregbeni, Benin City.</h2></div>
         <div className="service-area__detail"><p>HandyFix serves Benin City and nearby areas. Share your address in the request form so the team can confirm your visit.</p><p>Routine work is available Monday to Saturday. On Sundays, we take emergency call-outs only. Within Benin City, arrival is typically about 30 minutes, depending on the situation. Job duration depends on the nature of the work.</p></div>
-        <div className="location-map"><div className="location-map__heading"><div><p className="eyebrow">Service area</p><h3>Benin City, Edo State</h3></div><a href="https://www.google.com/maps/search/?api=1&query=Benin%20City%2C%20Edo%20State%2C%20Nigeria" target="_blank" rel="noreferrer">Open in Google Maps <span aria-hidden="true">↗</span></a></div><LocationMap /></div>
+        <div className="location-map"><div className="location-map__heading"><div><p className="eyebrow">Service area</p><h3>Benin City, Edo State</h3></div><a href="https://www.google.com/maps/search/?api=1&query=Oregbeni%2C%20Benin%20City%2C%20Edo%20State%2C%20Nigeria" target="_blank" rel="noreferrer">Open Oregbeni in Google Maps <span aria-hidden="true">↗</span></a></div><LocationMap /></div>
       </section>
 
       <section className="section section-wrap gallery-section">

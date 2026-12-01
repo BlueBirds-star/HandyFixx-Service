@@ -2,15 +2,24 @@ const beninCityMapEmbed = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1
 
 export function LocationMap() {
   return (
-    <iframe
-      className="location-map__iframe"
-      src={beninCityMapEmbed}
-      width="600"
-      height="450"
-      title="Google Map centered on Benin City, Edo State, Nigeria"
-      loading="lazy"
-      referrerPolicy="strict-origin-when-cross-origin"
-      allowFullScreen
-    />
+    <div className="location-map__surface">
+      <iframe
+        className="location-map__iframe"
+        src={beninCityMapEmbed}
+        width="600"
+        height="450"
+        title="Google Map centered on Benin City, Edo State, Nigeria"
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+      <div className="location-map__marker" role="img" aria-label="HandyFix office area in Oregbeni">
+        <svg viewBox="0 0 32 42" aria-hidden="true">
+          <path d="M16 1C7.7 1 1 7.7 1 16c0 11.2 15 25 15 25s15-13.8 15-25C31 7.7 24.3 1 16 1Z" />
+          <circle cx="16" cy="16" r="5.5" />
+        </svg>
+        <span>HandyFix office area<strong>Oregbeni</strong></span>
+      </div>
+    </div>
   );
 }
