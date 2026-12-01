@@ -73,8 +73,8 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
               </svg>
               <span>Staff sign in</span>
             </Link>
+            <ThemeToggle />
           </div>
-          <ThemeToggle />
         </nav>
           </>
         )}
