@@ -98,4 +98,4 @@ export async function lookupEnquiry(rawCode: string): Promise<LookupResult> {
   } catch {
     return { kind: "unavailable" };
   }
-}\n
+}
