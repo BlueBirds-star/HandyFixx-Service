@@ -130,7 +130,6 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
     {role === "admin" && adminView === "add-technician" && <section className="staff-panel" aria-labelledby="staff-team-heading">
       <div className="staff-panel__heading"><div><p className="eyebrow">Staff</p><h2 id="staff-team-heading">Add technician</h2></div><p>Create a staff account and choose the services they handle.</p></div>
-      <div className="staff-roster"><h3>Active technicians</h3>{technicians.some((tech) => tech.active) ? <ul>{technicians.filter((tech) => tech.active).map((tech) => <li key={tech.id}><strong>{tech.full_name}</strong><span>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</span></li>)}</ul> : <p className="staff-muted">No active technicians yet.</p>}</div>
       <form className="staff-form staff-form--grid" onSubmit={addTechnician}>
         <label>Full name<input name="fullName" required maxLength={120} autoComplete="name" /></label>
         <label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
