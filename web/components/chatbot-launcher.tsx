@@ -8,6 +8,8 @@ declare global {
   interface Window {
     botpress?: {
       on: (eventName: string, callback: () => void) => void;
+      open: () => void;
+      close: () => void;
     };
   }
 }
@@ -30,6 +32,7 @@ const safeConfigUrl = isAllowedConfigUrl(configUrl) ? configUrl : undefined;
 
 export function ChatbotLauncher() {
   const [injectReady, setInjectReady] = useState(false);
+  const [chatReady, setChatReady] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [configFailed, setConfigFailed] = useState(false);
 
@@ -38,6 +41,7 @@ export function ChatbotLauncher() {
 
     window.botpress.on("webchat:opened", () => setIsOpen(true));
     window.botpress.on("webchat:closed", () => setIsOpen(false));
+    setChatReady(true);
   }, []);
 
   if (!safeConfigUrl || configFailed) return null;
@@ -64,6 +68,12 @@ export function ChatbotLauncher() {
         type="button"
         aria-label={isOpen ? "Close HandyFix chat" : "Open HandyFix chat"}
         aria-expanded={isOpen}
+        aria-disabled={!chatReady}
+        disabled={!chatReady}
+        onClick={() => {
+          if (isOpen) window.botpress?.close();
+          else window.botpress?.open();
+        }}
       >
         <span className="chatbot-launcher__label" aria-hidden="true">
           HandyFix ChatBot
