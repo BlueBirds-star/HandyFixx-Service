@@ -35,8 +35,8 @@ export function BotpressEmbed() {
       botpress.config?.({
         configuration: {
           // Keep the launcher in the site accent when dark mode is active,
-          // and return to Botpress's default blue in light mode.
-          color: document.documentElement.classList.contains("dark") ? "#0f766e" : "#3276EA",
+          // Match the site navigation bar in either theme.
+          color: document.documentElement.classList.contains("dark") ? "#0f766e" : "#1a242b",
         },
       });
     };
