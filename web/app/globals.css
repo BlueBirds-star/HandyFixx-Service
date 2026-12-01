@@ -146,6 +146,7 @@ a {
   flex: 0 0 auto;
   object-fit: contain;
   background: #ffffff;
+  border-radius: 2mm;
 }
 
 .brand__name {
