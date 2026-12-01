@@ -23,7 +23,7 @@ async function TechnicianContent() {
   if (updateResponse && !updateResponse.ok) return <main className="staff-page"><p className="staff-error">Could not load job timelines. Please refresh the page.</p></main>;
   const updates = updateResponse ? (await updateResponse.json()) as ({ enquiry_id: string; status: string; message: string; created_at: string })[] : [];
   const withUpdates: StaffJob[] = jobs.map((job) => ({ ...job, updates: updates.filter((update) => update.enquiry_id === job.id).map(({ status, message, created_at }) => ({ status, message, created_at })) }));
-  return <main className="staff-page"><div className="staff-page__top"><Link className="tracking-home-link" href="/">HandyFix Services</Link><StaffLogout /></div><header className="staff-page__heading"><div><p className="eyebrow">Technician workspace</p><h1>Your assigned jobs</h1><p>Move each job forward to keep the customer updated.</p></div><span>{staff.profile.full_name}</span></header><StaffActions role="technician" jobs={withUpdates} technicians={[]} /></main>;
+  return <main className="staff-page"><div className="staff-page__top"><Link className="tracking-home-link" href="/">← Back to HandyFix</Link><StaffLogout /></div><header className="staff-page__heading"><div><p className="eyebrow">Technician workspace</p><h1>Your assigned jobs</h1><p>Move each job forward to keep the customer updated.</p></div><span>{staff.profile.full_name}</span></header><StaffActions role="technician" jobs={withUpdates} technicians={[]} /></main>;
 }
 
 export default function TechnicianPage() {
