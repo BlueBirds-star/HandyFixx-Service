@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <p><strong>{businessFacts.name}</strong>, operated by {businessFacts.owner}, is responsible for information submitted through this service. Business location: {businessFacts.location}. To ask a privacy question or make a request, call or WhatsApp <a href={contact.whatsappHref}>{contact.whatsappNumber}</a>.</p>
 
           <h2>What we collect and why</h2>
-          <p>The request form collects your name, email address, phone number, service address, requested service and whether you marked the job as an emergency. We use these details to receive and assess your request, contact you, coordinate a visit, and provide request updates. We process the details needed to handle your request because you asked us to take steps toward providing the service.</p>
+          <p>The request form collects your name, email address, phone number, service address, requested service, job description and whether you marked the job as an emergency. We use these details to receive and assess your request, contact you, coordinate a visit, and provide request updates. We process the details needed to handle your request because you asked us to take steps toward providing the service.</p>
 
           <h2>Who may receive the information</h2>
           <p>HandyFix administrators and the technician assigned to your request can access the job details needed to handle it. Our database provider, Supabase, stores and processes request records for the service. If you separately opt in to SMS updates, your phone number and message details are sent to our SMS provider, Termii, to deliver those updates. SMS is optional and is not required to submit a request.</p>

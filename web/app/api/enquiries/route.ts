@@ -21,6 +21,7 @@ export async function POST(request: Request) {
   const email = typeof values.email === "string" ? values.email.trim() : "";
   const address = typeof values.address === "string" ? values.address.trim() : "";
   const phone = typeof values.phone === "string" ? values.phone.trim() : "";
+  const jobDescription = typeof values.jobDescription === "string" ? values.jobDescription.trim() : "";
   const service = values.service;
   const isEmergency = values.isEmergency === true;
   const smsConsent = values.smsConsent === true;
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
     email.length > 254 || !emailPattern.test(email) ||
     address.length < 1 || address.length > 500 ||
     phone.length < 7 || phone.length > 30 || !phonePattern.test(phone) ||
+    jobDescription.length < 3 || jobDescription.length > 2000 ||
     (service !== "Plumbing" && service !== "Electrical")
   ) {
     return NextResponse.json({ error: "Please check each field and try again." }, { status: 400 });
@@ -60,6 +62,7 @@ export async function POST(request: Request) {
         p_address: address,
         p_phone: phone,
         p_service: service,
+        p_job_description: jobDescription,
         p_is_emergency: isEmergency,
         p_sms_consent: smsConsent,
       }),

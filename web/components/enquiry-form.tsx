@@ -23,6 +23,7 @@ export function EnquiryForm() {
       address: data.get("address"),
       phone: data.get("phone"),
       service: data.get("service"),
+      jobDescription: data.get("jobDescription"),
       isEmergency: data.get("isEmergency") === "on",
       smsConsent: data.get("smsConsent") === "on",
       privacyAcknowledged: data.get("privacyAcknowledged") === "on",
@@ -80,6 +81,9 @@ export function EnquiryForm() {
             <option value="Plumbing">Plumbing</option>
             <option value="Electrical">Electrical</option>
           </select>
+        </label>
+        <label className="enquiry-form__description">Job description
+          <textarea name="jobDescription" required minLength={3} maxLength={2000} rows={5} placeholder="Describe what needs fixing and any details that will help the technician." />
         </label>
       </div>
       <label className="enquiry-form__emergency">

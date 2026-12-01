@@ -10,6 +10,8 @@ The additive migration `migrations/20261203000000_technician_accept_decline.sql`
 
 The additive migration `migrations/20261204000000_customer_sms_consent.sql` stores an optional SMS opt-in on new requests and updates the public request submission function. Customers who do not opt in continue to receive tracking-page updates only; existing requests default to no SMS consent.
 
+The additive migration `migrations/20261205000000_request_job_description.sql` stores the required job description with each request and updates the public request submission function. Apply it before submitting requests with the new description field.
+
 Customer SMS is sent through Termii's transactional DND route. Set `TERMII_API_BASE_URL`, `TERMII_API_KEY`, and `TERMII_SENDER_ID` as server-only variables in local `.env.local` and the hosting environment. Use the exact account-specific base URL shown in the Termii dashboard and a registered 3–11 character sender ID. Termii requires DND transactional route activation for an account; request activation from Termii support before expecting delivery. SMS service updates are sent only for requests with recorded consent.
 
 ## Before applying
