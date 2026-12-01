@@ -97,7 +97,7 @@ a {
 @media (max-width: 760px) and (orientation: portrait) { .intro-gate__landscape-hint { position: absolute; top: max(24px, env(safe-area-inset-top)); left: 50%; display: block; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 10px 14px; transform: translateX(-50%); border: 1px solid rgb(255 255 255 / 24%); border-radius: 999px; background: rgb(20 34 40 / 72%); color: #fff; font-size: 13px; text-align: center; backdrop-filter: blur(8px); } }
 @media (prefers-reduced-motion: reduce) { .intro-gate__video { display: none; } }
 @media (orientation: landscape) {
-  .intro-gate { background: rgb(20 34 40 / 60%); }
+  .intro-gate { background: rgb(20 34 40 / 30%); }
   .intro-gate__video { background: transparent; }
   .intro-gate__shade { display: none; }
 }
