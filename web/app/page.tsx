@@ -4,7 +4,7 @@ import { HeroSlideshow } from "@/components/hero-slideshow";
 import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { LocationMap } from "@/components/location-map";
 import { IntroVideoGate } from "@/components/intro-video-gate";
-import { contact, businessFacts, faqs, homepageCopy, services } from "@/content/site";
+import { contact, businessFacts, emergencyCopy, faqs, homepageCopy, services } from "@/content/site";
 
 export default function Home() {
   return (
