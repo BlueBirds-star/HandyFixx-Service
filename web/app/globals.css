@@ -330,3 +330,70 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .staff-page { width: min(100% - 32px, 560px); padding-block: 22px 54px; }.staff-page__heading { margin: 34px 0 22px; align-items: flex-start; flex-direction: column; gap: 8px; }.staff-login { margin: 38px auto; padding: 24px 20px; }.staff-form--grid { grid-template-columns: 1fr; }.staff-form--grid .button { grid-column: auto; width: 100%; }.staff-panel { padding: 18px; }.staff-panel__heading { align-items: flex-start; flex-direction: column; gap: 4px; }.staff-panel__heading p:last-child { margin: 0; }.staff-job__heading { flex-direction: column; gap: 12px; }.staff-job__details { grid-template-columns: repeat(2, minmax(0, 1fr)); }.staff-job__address { grid-column: 1 / -1; }.staff-job__actions { align-items: flex-start; flex-direction: column; gap: 10px; }.staff-filter { align-items: flex-start; flex-wrap: wrap; }.staff-filter span { margin-left: auto; }
   .request-page { width: min(100% - 32px, 560px); padding-block: 22px 60px; }.request-page__layout { margin-top: 24px; grid-template-columns: 1fr; gap: 24px; }.request-page__intro { position: static; }.request-page__intro h1 { font-size: clamp(36px, 10vw, 48px); }.request-page__panel { padding: 21px 17px; }
 }
+
+/* Layout refinements for tablet and narrow phone screens. */
+@media (max-width: 920px) {
+  .section-wrap { width: min(100% - 48px, 820px); }
+  .hero { min-height: 0; padding-block: 44px; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .hero__content { max-width: none; }
+  .hero__image { min-height: 0; aspect-ratio: 16 / 10; }
+  .request-page__layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .request-page__intro { position: static; }
+  .request-page__panel { min-width: 0; }
+  .enquire { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .enquire__intro { position: static; }
+  .service-area { gap: 32px; }
+  .staff-job__details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-job__address { grid-column: 1 / -1; }
+  .site-footer__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .site-footer small { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .section-wrap { width: min(100% - 36px, 560px); }
+  .hero { padding-block: 38px 34px; }
+  .hero h1 { font-size: clamp(36px, 11vw, 58px); }
+  .hero__image { aspect-ratio: 16 / 10; }
+  .hero__image figcaption { right: 14px; bottom: 62px; left: 14px; }
+  .service-area { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .location-map__heading { align-items: flex-start; }
+  .location-map__iframe { height: clamp(220px, 64vw, 320px); }
+  .request-page__layout { min-width: 0; }
+  .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
+  .site-footer small { grid-column: auto; }
+}
+
+@media (max-width: 380px) {
+  .section-wrap { width: calc(100% - 28px); }
+  .site-header { min-height: 62px; padding-inline: 10px; gap: 6px; }
+  .brand { min-width: 0; gap: 6px; }
+  .brand__mark { width: 32px; height: 32px; }
+  .brand__name { font-size: clamp(11px, 3.8vw, 13px); white-space: nowrap; }
+  .header-actions { flex: 0 0 auto; gap: 5px; }
+  .header-whatsapp { min-height: 36px; padding-inline: 8px; font-size: 11px; }
+  .theme-toggle { width: 36px; min-height: 36px; padding-inline: 5px; }
+  .hero__actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .hero__actions .button { width: 100%; }
+  .hero__image figcaption { bottom: 58px; font-size: 11px; }
+  .hero__image figcaption small { font-size: 9px; }
+  .emergency-panel { padding: 22px 16px; }
+  .location-map__heading { padding: 14px; flex-direction: column; gap: 8px; }
+  .location-map__heading a { max-width: 100%; overflow-wrap: anywhere; }
+  .service-card__body { padding: 18px; }
+  .service-card p { min-height: 0; }
+  .staff-panel { padding: 14px; }
+  .staff-job { padding: 18px; }
+  .chatbot-launcher { right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); min-height: 46px; }
+  .chatbot-launcher__icon { width: 46px; }
+}
+
+@media (max-width: 340px) {
+  .site-header { padding-inline: 8px; }
+  .brand__name { font-size: 11px; }
+  .header-whatsapp { padding-inline: 6px; }
+  .staff-job__details { grid-template-columns: minmax(0, 1fr); }
+  .staff-job__address { grid-column: auto; }
+  .staff-filter { align-items: stretch; }
+  .staff-filter label { width: 100%; }
+  .staff-filter select { min-width: 0; max-width: 100%; }
+}
