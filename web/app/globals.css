@@ -278,6 +278,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 
 .home-page .site-footer { border-top-color: var(--nav-border); background: var(--nav-bg); color: var(--nav-text); }
 .dark .home-page .site-footer { border-top: 1.5mm solid #0f766e; }
+:root:not(.dark) .home-page .site-footer { border-top: 1.5mm solid #1a242b; }
 .home-page .site-footer p, .home-page .footer-links a { color: var(--nav-text); }
 .home-page .footer-links a:hover { color: var(--highlight); }
 
