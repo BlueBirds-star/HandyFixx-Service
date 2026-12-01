@@ -41,8 +41,8 @@ export function LoginForm() {
 }
 
 export type StaffJob = { id: string; code: string; full_name: string; email?: string; phone: string; address: string; service: string; job_description: string; is_emergency: boolean; status: string; assigned_to: string | null; created_at: string; updates: { status: string; message: string; created_at: string }[] };
-export type StaffTechnician = { id: string; full_name: string; skill: string; active: boolean };
-export type AdminView = "add-technician" | "client-requests" | "assigned-requests";
+export type StaffTechnician = { id: string; full_name: string; email: string; address: string; phone: string; skill: string; active: boolean };
+export type AdminView = "add-technician" | "technicians" | "client-requests" | "assigned-requests";
 
 async function sendStaffAction(path: string, body: Record<string, string>): Promise<{ smsStatus?: CustomerSmsStatus }> {
   const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -106,7 +106,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       return <button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "advance", enquiryId: job.id, nextStatus: status })}>{busy === job.id ? "Saving…" : label[status]}</button>;
     }
     if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;
-    if (job.status === "accepted" || job.status === "reassignment_needed") return <label className="staff-assign">{job.status === "reassignment_needed" ? "Reassign technician" : "Assign technician"}<select value={job.assigned_to ?? ""} onChange={(event) => void act(job.id, { action: "assign", enquiryId: job.id, technicianId: event.target.value })}><option value="">Choose a technician</option>{technicians.filter((tech) => tech.skill === "both" || tech.skill === job.service.toLowerCase()).map((tech) => <option key={tech.id} value={tech.id}>{tech.full_name}</option>)}</select></label>;
+    if (job.status === "accepted" || job.status === "reassignment_needed") return <label className="staff-assign">{job.status === "reassignment_needed" ? "Reassign technician" : "Assign technician"}<select value={job.assigned_to ?? ""} onChange={(event) => void act(job.id, { action: "assign", enquiryId: job.id, technicianId: event.target.value })}><option value="">Choose a technician</option>{technicians.filter((tech) => tech.active && (tech.skill === "both" || tech.skill === job.service.toLowerCase())).map((tech) => <option key={tech.id} value={tech.id}>{tech.full_name}</option>)}</select></label>;
     return <p className="staff-muted">{job.assigned_to ? `Assigned to ${technicians.find((tech) => tech.id === job.assigned_to)?.full_name ?? "a technician"}.` : "No further action needed."}</p>;
   }
 
@@ -127,7 +127,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
     {role === "admin" && adminView === "add-technician" && <section className="staff-panel" aria-labelledby="staff-team-heading">
       <div className="staff-panel__heading"><div><p className="eyebrow">Staff</p><h2 id="staff-team-heading">Add technician</h2></div><p>Create a staff account and choose the services they handle.</p></div>
-      <div className="staff-roster"><h3>Active technicians</h3>{technicians.length ? <ul>{technicians.map((tech) => <li key={tech.id}><strong>{tech.full_name}</strong><span>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</span></li>)}</ul> : <p className="staff-muted">No active technicians yet.</p>}</div>
+      <div className="staff-roster"><h3>Active technicians</h3>{technicians.some((tech) => tech.active) ? <ul>{technicians.filter((tech) => tech.active).map((tech) => <li key={tech.id}><strong>{tech.full_name}</strong><span>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</span></li>)}</ul> : <p className="staff-muted">No active technicians yet.</p>}</div>
       <form className="staff-form staff-form--grid" onSubmit={addTechnician}>
         <label>Full name<input name="fullName" required maxLength={120} autoComplete="name" /></label>
         <label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
@@ -149,6 +149,55 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     </article>)}{filteredJobs.length === 0 && <div className="staff-empty"><h2>{sectionJobs.length ? "No requests match this status" : role === "technician" ? "No requests to show" : adminView === "client-requests" ? "No new client requests" : "No assigned requests yet"}</h2><p>{sectionJobs.length ? "Choose another status to see more requests." : role === "technician" ? "Assigned jobs will appear here when they are ready for your work." : adminView === "client-requests" ? "New requests will appear here when customers submit the form." : "Accepted requests will appear here when they are ready for technician assignment."}</p></div>}</div>
     </>}
   </>;
+}
+
+export function TechnicianProfiles({ technicians }: { technicians: StaffTechnician[] }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const router = useRouter();
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>, technicianId: string) {
+    event.preventDefault(); setBusy(true); setError(""); setMessage("");
+    const values = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/staff/team", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          technicianId,
+          fullName: String(values.get("fullName") ?? ""),
+          email: String(values.get("email") ?? ""),
+          address: String(values.get("address") ?? ""),
+          phone: String(values.get("phone") ?? ""),
+          skill: String(values.get("skill") ?? ""),
+          active: values.get("active") === "true",
+        }),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "The technician profile could not be saved.");
+      setMessage("Technician profile updated."); setEditingId(null); router.refresh();
+    } catch (issue) { setError(issue instanceof Error ? issue.message : "The technician profile could not be saved."); }
+    finally { setBusy(false); }
+  }
+
+  return <section className="staff-panel" aria-labelledby="technician-profiles-heading">
+    <div className="staff-panel__heading"><div><p className="eyebrow">Team management</p><h2 id="technician-profiles-heading">Technicians</h2></div><p>View and update technician account and service details.</p></div>
+    {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
+    {technicians.length ? <div className="technician-profile-list">{technicians.map((tech) => <article className="technician-profile" key={tech.id}>
+      <div className="technician-profile__heading"><div><h3>{tech.full_name}</h3><p>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</p></div><span className={`status-badge${tech.active ? "" : " status-badge--declined"}`}>{tech.active ? "Active" : "Inactive"}</span><button className="button button--quiet" type="button" aria-expanded={editingId === tech.id} onClick={() => { setError(""); setMessage(""); setEditingId(editingId === tech.id ? null : tech.id); }}>{editingId === tech.id ? "Close editor" : "Edit profile"}</button></div>
+      {editingId === tech.id && <form className="staff-form staff-form--grid technician-profile__form" onSubmit={(event) => void saveProfile(event, tech.id)}>
+        <label>Full name<input name="fullName" required maxLength={120} defaultValue={tech.full_name} autoComplete="name" /></label>
+        <label>Email address<input name="email" type="email" required maxLength={254} defaultValue={tech.email} autoComplete="email" /></label>
+        <label>Address<input name="address" required maxLength={500} defaultValue={tech.address} autoComplete="street-address" /></label>
+        <label>Phone number<input name="phone" type="tel" required minLength={7} maxLength={30} pattern="[+0-9() .-]{7,30}" title="Use 7 to 30 digits, spaces, or common phone punctuation." defaultValue={tech.phone} autoComplete="tel" /></label>
+        <label>Service skill<select name="skill" required defaultValue={tech.skill}><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="both">Both services</option></select></label>
+        <label>Account status<select name="active" required defaultValue={tech.active ? "true" : "false"}><option value="true">Active</option><option value="false">Inactive</option></select></label>
+        <div className="technician-profile__actions"><button className="button button--primary" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button><button className="button button--quiet" type="button" disabled={busy} onClick={() => setEditingId(null)}>Cancel</button></div>
+      </form>}
+    </article>)}</div> : <div className="staff-empty"><h2>No technicians yet</h2><p>Accounts you add will appear here for profile updates.</p></div>}
+  </section>;
 }
 
 export function StaffLogout() {

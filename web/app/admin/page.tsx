@@ -13,18 +13,24 @@ async function AdminContent() {
   if (!staff) redirect(await staffSessionNeedsRefresh() ? "/api/auth/refresh?next=/admin" : "/login");
   if (staff.profile.role !== "admin") redirect("/technician");
   const config = supabaseConfig();
-  if (!config) return <main className="staff-page"><p className="staff-error">Staff data is temporarily unavailable.</p></main>;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!config || !serviceKey) return <main className="staff-page"><p className="staff-error">Staff data is temporarily unavailable.</p></main>;
 
   const headers = { apikey: config.anonKey, Authorization: `Bearer ${staff.accessToken}` };
   const enquiryQuery = new URLSearchParams({ select: "id,code,full_name,email,phone,address,service,job_description,is_emergency,status,assigned_to,created_at", status: "not.eq.deleted", order: "is_emergency.desc,created_at.desc", limit: "100" });
-  const technicianQuery = new URLSearchParams({ select: "id,full_name,skill,active", role: "eq.technician", active: "eq.true", order: "full_name.asc" });
-  const [enquiriesResponse, teamResponse] = await Promise.all([
+  const technicianQuery = new URLSearchParams({ select: "id,full_name,address,phone,skill,active", role: "eq.technician", order: "full_name.asc" });
+  const [enquiriesResponse, teamResponse, authUsersResponse] = await Promise.all([
     fetch(`${config.url}/rest/v1/enquiries?${enquiryQuery}`, { headers, cache: "no-store" }),
     fetch(`${config.url}/rest/v1/profiles?${technicianQuery}`, { headers, cache: "no-store" }),
+    fetch(`${config.url}/auth/v1/admin/users?page=1&per_page=1000`, { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` }, cache: "no-store" }),
   ]);
-  if (!enquiriesResponse.ok || !teamResponse.ok) return <main className="staff-page"><p className="staff-error">Could not load staff requests. Please refresh the page.</p></main>;
+  if (!enquiriesResponse.ok || !teamResponse.ok || !authUsersResponse.ok) return <main className="staff-page"><p className="staff-error">Could not load admin workspace data. Please refresh the page.</p></main>;
   const enquiries = (await enquiriesResponse.json()) as Enquiry[];
-  const technicians = (await teamResponse.json()) as StaffTechnician[];
+  const technicianProfiles = (await teamResponse.json()) as Omit<StaffTechnician, "email">[];
+  const authUsers = (await authUsersResponse.json()) as { users?: { id?: string; email?: string }[] };
+  const emailById = new Map<string, string>();
+  for (const user of authUsers.users ?? []) if (typeof user.id === "string") emailById.set(user.id, user.email ?? "");
+  const technicians: StaffTechnician[] = technicianProfiles.map((profile) => ({ ...profile, email: emailById.get(profile.id) ?? "" }));
   const ids = enquiries.map((item) => item.id);
   const updateQuery = new URLSearchParams({ select: "enquiry_id,status,message,created_at", order: "created_at.asc" });
   if (ids.length) updateQuery.set("enquiry_id", `in.(${ids.join(",")})`);

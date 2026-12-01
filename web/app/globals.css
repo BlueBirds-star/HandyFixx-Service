@@ -354,6 +354,15 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .staff-error { background: #fff1f2; color: #9f1239; }.staff-success { background: #ecfdf5; color: #166534; }
 .dark .staff-error { background: #3f171b; color: #fecaca; }.dark .staff-success { background: #123427; color: #bbf7d0; }
 .staff-panel { margin-block: 28px; padding: 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.technician-profile-list { display: grid; gap: 12px; }
+.technician-profile { padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
+.technician-profile__heading { display: flex; align-items: center; gap: 12px; }
+.technician-profile__heading > div { min-width: 0; flex: 1; }
+.technician-profile__heading h3 { margin: 0; font-size: 16px; }
+.technician-profile__heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.technician-profile__heading .button { min-width: 120px; cursor: pointer; }
+.technician-profile__form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+.technician-profile__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
 .staff-panel__heading { margin-bottom: 20px; display: flex; justify-content: space-between; gap: 20px; align-items: center; }.staff-panel__heading h2 { margin: 0; font-size: 22px; }.staff-panel__heading p:last-child { color: var(--muted); font-size: 12px; }
 .staff-roster { margin-bottom: 22px; }.staff-roster h3 { margin: 0 0 10px; font-size: 14px; }.staff-roster ul { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; list-style: none; }.staff-roster li { padding: 11px 13px; display: grid; gap: 4px; border: 1px solid var(--border); border-radius: 6px; }.staff-roster li strong { font-size: 13px; }.staff-roster li span { color: var(--muted); font-size: 11px; }
 .staff-filter { margin: 26px 0 12px; display: flex; align-items: center; gap: 10px; }.staff-filter label { font-size: 12px; font-weight: 700; }.staff-filter select { min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--card); color: var(--foreground); font: inherit; font-size: 12px; }.staff-filter span { margin-left: auto; color: var(--muted); font-size: 11px; }
@@ -478,6 +487,9 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 }
 
 @media (max-width: 560px) {
+  .technician-profile__heading { flex-wrap: wrap; }
+  .technician-profile__heading .status-badge { order: 1; }
+  .technician-profile__heading .button { margin-left: auto; }
   .site-header { min-height: 0; padding-block: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .brand__full-logo, .site-sticky-header--theme-only .staff-header-brand .brand__full-logo { width: 132px; height: 88px; }
   .header-actions { width: 100%; justify-content: space-between; gap: 8px; }
