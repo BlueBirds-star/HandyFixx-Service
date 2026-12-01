@@ -25,7 +25,6 @@ export const homepageCopy = {
   serviceArea: "Serving Benin City and environs",
   arrivalNote: "Typical arrival within Benin City: about 30 minutes.",
   pricingNote: "We see the job first, then tell you the cost.",
-  imageDisclosure: "Images are AI-generated illustrations and may not show actual customers or completed jobs.",
   footer: "HandyFix Services provides electrical and plumbing repairs in Benin City and nearby areas.",
 } as const;
 
