@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   if (staff.profile.role === "admin") {
     if (action === "accept" && current.status === "new") patch = { status: "accepted" };
     else if (action === "delete" && current.status === "new") patch = { status: "deleted" };
-    else if (action === "assign" && current.status === "accepted" && isId(values.technicianId)) {
+    else if (action === "assign" && ["accepted", "reassignment_needed"].includes(current.status) && isId(values.technicianId)) {
       const profileQuery = new URLSearchParams({ select: "id,skill,active,role", id: `eq.${values.technicianId}`, limit: "1" });
       const profileResponse = await fetch(`${config.url}/rest/v1/profiles?${profileQuery}`, { headers, cache: "no-store" });
       const profiles = profileResponse.ok ? (await profileResponse.json()) as { id: string; skill: string; active: boolean; role: string }[] : [];
@@ -44,10 +44,15 @@ export async function POST(request: Request) {
       patch = { status: "assigned", assigned_to: technician.id };
     } else return NextResponse.json({ error: "This request can no longer be changed that way." }, { status: 409 });
   } else {
-    if (action !== "advance" || current.assigned_to !== staff.profile.id) return NextResponse.json({ error: "You can only update a job assigned to you." }, { status: 403 });
+    if (current.assigned_to !== staff.profile.id) return NextResponse.json({ error: "You can only update a job assigned to you." }, { status: 403 });
+    if (action === "decline" && current.status === "assigned") patch = { status: "reassignment_needed", assigned_to: null };
+    else if (action === "accept" && current.status === "assigned") patch = { status: "confirmed" };
+    else if (action !== "advance") return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
+    else {
     const nextByStatus: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "working", working: "done" };
     if (values.nextStatus !== nextByStatus[current.status]) return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
     patch = { status: nextByStatus[current.status] };
+    }
   }
 
   const patchQuery = new URLSearchParams({ id: `eq.${enquiryId}`, status: `eq.${current.status}` });

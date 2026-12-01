@@ -52,6 +52,8 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       await sendStaffAction("/api/staff/requests", body);
       setMessage(body.action === "accept"
         ? "Request accepted. The customer can see the update on their tracking page."
+        : body.action === "decline"
+          ? "Request returned to the admin for reassignment."
         : body.action === "delete"
           ? "Request deleted and removed from the client request dashboard."
           : "Saved. The request timeline has been updated.");
@@ -75,6 +77,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
 
   function actionsFor(job: StaffJob) {
     if (role === "technician") {
+      if (job.status === "assigned") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept job</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline job</button></div>;
       const next: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "working", working: "done" };
       const status = next[job.status];
       if (!status) return <p className="staff-muted">No action needed for this request.</p>;
@@ -82,7 +85,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       return <button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "advance", enquiryId: job.id, nextStatus: status })}>{busy === job.id ? "Saving…" : label[status]}</button>;
     }
     if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;
-    if (job.status === "accepted") return <label className="staff-assign">Assign technician<select value={job.assigned_to ?? ""} onChange={(event) => void act(job.id, { action: "assign", enquiryId: job.id, technicianId: event.target.value })}><option value="">Choose a technician</option>{technicians.filter((tech) => tech.skill === "both" || tech.skill === job.service.toLowerCase()).map((tech) => <option key={tech.id} value={tech.id}>{tech.full_name}</option>)}</select></label>;
+    if (job.status === "accepted" || job.status === "reassignment_needed") return <label className="staff-assign">{job.status === "reassignment_needed" ? "Reassign technician" : "Assign technician"}<select value={job.assigned_to ?? ""} onChange={(event) => void act(job.id, { action: "assign", enquiryId: job.id, technicianId: event.target.value })}><option value="">Choose a technician</option>{technicians.filter((tech) => tech.skill === "both" || tech.skill === job.service.toLowerCase()).map((tech) => <option key={tech.id} value={tech.id}>{tech.full_name}</option>)}</select></label>;
     return <p className="staff-muted">{job.assigned_to ? `Assigned to ${technicians.find((tech) => tech.id === job.assigned_to)?.full_name ?? "a technician"}.` : "No further action needed."}</p>;
   }
 
@@ -96,8 +99,8 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   const statusOptions = role === "admin" && adminView === "client-requests"
     ? ["new"]
     : role === "admin" && adminView === "assigned-requests"
-      ? ["accepted", "assigned", "confirmed", "on_the_way", "working", "done", "declined"]
-      : ["new", "accepted", "assigned", "confirmed", "on_the_way", "working", "done", "declined"];
+      ? ["accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "working", "done", "declined"]
+      : ["new", "accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "working", "done", "declined"];
 
   return <>
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
@@ -114,7 +117,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       </form>
     </section>}
     {!(role === "admin" && adminView === "add-technician") && <>
-    {role === "admin" && <div className="admin-requests-heading"><h2>{adminView === "client-requests" ? "Client requests" : "Assigned requests"}</h2><p>{adminView === "client-requests" ? "Review new requests, accept them, or delete them from the queue." : "Assign accepted requests to a technician and follow their progress."}</p></div>}
+    {role === "admin" && <div className="admin-requests-heading"><h2>{adminView === "client-requests" ? "Client requests" : "Assigned requests"}</h2><p>{adminView === "client-requests" ? "Review new requests, accept them, or delete them from the queue." : "Assign accepted requests, reassign declined jobs, and follow their progress."}</p></div>}
     <div className="staff-filter"><label htmlFor="staff-status-filter">Filter requests</label><select id="staff-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statusOptions.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select><span>{filteredJobs.length} requests</span></div>
     <div className="staff-jobs">{filteredJobs.map((job) => <article className="staff-job" key={job.id}>
       <div className="staff-job__heading"><div><p className="eyebrow">{job.code}</p><h2>{job.service}{job.is_emergency ? <span className="staff-emergency">Emergency</span> : null}</h2><p className="staff-muted">{new Date(job.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</p></div><span className={`status-badge status-badge--${job.status}`}>{job.status.replaceAll("_", " ")}</span></div>

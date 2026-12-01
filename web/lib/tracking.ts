@@ -20,7 +20,7 @@ export type LookupResult =
   | { kind: "unavailable" };
 
 const codePattern = /^HF-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{7}$/;
-const statuses = new Set(["new", "accepted", "assigned", "confirmed", "on_the_way", "working", "done", "declined", "deleted"]);
+const statuses = new Set(["new", "accepted", "assigned", "confirmed", "reassignment_needed", "on_the_way", "working", "done", "declined", "deleted"]);
 
 function isTimestamp(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));

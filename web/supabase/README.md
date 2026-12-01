@@ -6,6 +6,8 @@ The additive migration `migrations/20261201000000_add_technician_address.sql` ad
 
 The additive migration `migrations/20261202000000_add_request_deletion_updates.sql` adds a deleted request status and records the acceptance or deletion message in the customer's tracking timeline. Apply it before using Delete request in the admin dashboard. Requests are retained with a deleted status so their tracking code can show the final message; they are excluded from the admin request list.
 
+The additive migration `migrations/20261203000000_technician_accept_decline.sql` lets technicians accept an assigned job or decline it. A decline returns the request to the admin's Assigned Requests section for reassignment, without losing customer details or history. Acceptance and reassignment messages are added to the customer's tracking timeline. Apply it before using the technician accept/decline actions.
+
 ## Before applying
 
 The project is intended to reuse the existing Supabase project `HandyFix` (`npcezxyyhgbycdekioix`). Its existing database objects have not been inspected from this workspace. **Review the target project's table list and migration history first.** The migration uses `create table if not exists`; if any of these tables already exist with different columns or policies, reconcile them before running it. Do not run this against another project by mistake.
@@ -30,4 +32,4 @@ Apply the migration from the Supabase SQL Editor or with the Supabase CLI after 
 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in local `.env.local` and Vercel. The service role key is not needed for public request submission and must remain server-only for later staff-account administration. Never commit real values.
 
-The migration is prepared locally only. It has not been applied to the connected Supabase project, and the first admin and Auth settings have not been changed.
+Apply any new additive migration to the confirmed Supabase project before using the feature it enables. Applying earlier migrations does not apply later ones. The first admin and Auth settings must be configured separately.
