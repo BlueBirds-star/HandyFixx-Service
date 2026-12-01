@@ -63,11 +63,11 @@ export function GalleryLightbox() {
 
   return (
     <>
-      <div ref={gallery} className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service illustrations. Swipe or scroll horizontally to browse." tabIndex={0} onScroll={loopGallery}>
+      <div ref={gallery} className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service photos and illustrations. Swipe or scroll horizontally to browse." tabIndex={0} onScroll={loopGallery}>
         {["before", "middle", "after"].map((copy) => <div className="gallery-loop-copy" data-gallery-copy={copy === "middle" ? "middle" : undefined} aria-hidden={copy !== "middle"} key={copy}>
           {serviceImages.map((image, index) => (
             <button className={`gallery-item gallery-item--${index + 1}`} key={image.file} type="button" tabIndex={copy === "middle" ? 0 : -1} onClick={() => open(index)} aria-label={`View image ${index + 1}: ${image.alt}`}>
-              <Image src={`/images/tile/${image.file}`} alt={image.alt} fill sizes="(max-width: 700px) 74vw, 280px" />
+              <Image src={`/images/${image.thumbnailFolder}/${image.file}`} alt={image.alt} fill sizes="(max-width: 700px) 74vw, 280px" />
               <span className="gallery-item__hint" aria-hidden="true">View image</span>
             </button>
           ))}
@@ -84,13 +84,13 @@ export function GalleryLightbox() {
       >
         {active !== null && <div className="gallery-lightbox__panel">
           <div className="gallery-lightbox__topbar">
-            <h3 id="gallery-lightbox-title">Image {active + 1} of {serviceImages.length}</h3>
+          <h3 id="gallery-lightbox-title">Image {active + 1} of {serviceImages.length}</h3>
             <button type="button" className="gallery-lightbox__close" onClick={close} autoFocus aria-label="Close image viewer">×</button>
           </div>
           <div className="gallery-lightbox__media" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => { touchStart.current = null; }}>
             <Image
               key={serviceImages[active].file}
-              src={`/images/large/${serviceImages[active].file}`}
+              src={`/images/${serviceImages[active].folder}/${serviceImages[active].file}`}
               alt={serviceImages[active].alt}
               fill
               sizes="(max-width: 800px) 100vw, 90vw"
@@ -99,7 +99,7 @@ export function GalleryLightbox() {
           </div>
           <div className="gallery-lightbox__footer">
             <p>{serviceImages[active].alt.replace(/^Illustration of /, "")}</p>
-            <span>AI-generated illustration</span>
+            <span>HandyFix Services gallery</span>
             <div className="gallery-lightbox__navigation">
               <button type="button" onClick={() => show(-1)} aria-label="Previous image">‹</button>
               <button type="button" onClick={() => show(1)} aria-label="Next image">›</button>
