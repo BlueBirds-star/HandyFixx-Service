@@ -50,5 +50,5 @@ async function AdminContent() {
 }
 
 export default function AdminPage() {
-  return <><SiteHeader variant="theme-only" /><Suspense fallback={<main className="staff-page"><p>Loading admin workspace…</p></main>}><AdminContent /></Suspense></>;
+  return <><SiteHeader variant="theme-only" hideBrandNameOnMobile /><Suspense fallback={<main className="staff-page"><p>Loading admin workspace…</p></main>}><AdminContent /></Suspense></>;
 }

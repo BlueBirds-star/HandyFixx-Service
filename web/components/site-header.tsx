@@ -6,9 +6,9 @@ import { useEffect, useRef } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { contact, emergencyCopy } from "@/content/site";
 
-type SiteHeaderProps = { variant?: "full" | "theme-only" };
+type SiteHeaderProps = { variant?: "full" | "theme-only"; hideBrandNameOnMobile?: boolean };
 
-export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
+export function SiteHeader({ variant = "full", hideBrandNameOnMobile = false }: SiteHeaderProps) {
   const themeOnly = variant === "theme-only";
   const headerRef = useRef<HTMLElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
 
   return (
     <>
-    <header ref={headerRef} className={"site-sticky-header" + (themeOnly ? " site-sticky-header--theme-only" : "")}>
+    <header ref={headerRef} className={"site-sticky-header" + (themeOnly ? " site-sticky-header--theme-only" : "") + (hideBrandNameOnMobile ? " site-sticky-header--hide-mobile-brand-name" : "")}>
       <div className="site-header">
         {themeOnly ? (
           <>
