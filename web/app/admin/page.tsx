@@ -3,8 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getStaffContext, staffSessionNeedsRefresh, supabaseConfig } from "@/lib/staff-auth";
 import { StaffJob, StaffLogout, StaffTechnician } from "@/components/staff-forms";
-import { AdminWorkspace } from "@/components/admin-workspace";
 import { SiteHeader } from "@/components/site-header";
+import { AdminWorkspace } from "@/components/admin-workspace";
 
 type Enquiry = Omit<StaffJob, "updates">;
 

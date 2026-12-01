@@ -28,14 +28,17 @@ export function LoginForm() {
   </form>;
 }
 
-export type StaffJob = { id: string; code: string; full_name: string; email?: string; phone: string; address: string; service: string; is_emergency: boolean; status: string; assigned_to: string | null; created_at: string; updates: { status: string; message: string; created_at: string }[] };export type StaffTechnician = { id: string; full_name: string; skill: string; active: boolean };
+export type StaffJob = { id: string; code: string; full_name: string; email?: string; phone: string; address: string; service: string; is_emergency: boolean; status: string; assigned_to: string | null; created_at: string; updates: { status: string; message: string; created_at: string }[] };
+export type StaffTechnician = { id: string; full_name: string; skill: string; active: boolean };
 export type AdminView = "add-technician" | "client-requests" | "assigned-requests";
 
 async function sendStaffAction(path: string, body: Record<string, string>) {
   const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const result = (await response.json()) as { error?: string };
   if (!response.ok) throw new Error(result.error ?? "The update could not be saved.");
-}export function StaffActions({ role, jobs, technicians, adminView }: { role: "admin" | "technician"; jobs: StaffJob[]; technicians: StaffTechnician[]; adminView?: AdminView }) {
+}
+
+export function StaffActions({ role, jobs, technicians, adminView }: { role: "admin" | "technician"; jobs: StaffJob[]; technicians: StaffTechnician[]; adminView?: AdminView }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");  const [statusFilter, setStatusFilter] = useState("all");
@@ -54,7 +57,7 @@ async function sendStaffAction(path: string, body: Record<string, string>) {
     const form = event.currentTarget;
     const values = new FormData(form);
     try {
-      await sendStaffAction("/api/staff/team", { fullName: String(values.get("fullName") ?? ""), email: String(values.get("email") ?? ""), password: String(values.get("password") ?? ""), skill: String(values.get("skill") ?? ""), address: String(values.get("address") ?? "") });
+      await sendStaffAction("/api/staff/team", { fullName: String(values.get("fullName") ?? ""), email: String(values.get("email") ?? ""), address: String(values.get("address") ?? ""), password: String(values.get("password") ?? ""), skill: String(values.get("skill") ?? "") });
       form.reset(); setMessage("Technician account created."); router.refresh();
     } catch (issue) { setError(issue instanceof Error ? issue.message : "The account could not be created."); }
     finally { setBusy(""); }
@@ -73,26 +76,42 @@ async function sendStaffAction(path: string, body: Record<string, string>) {
     return <p className="staff-muted">{job.assigned_to ? `Assigned to ${technicians.find((tech) => tech.id === job.assigned_to)?.full_name ?? "a technician"}.` : "No further action needed."}</p>;
   }
 
+  const sectionJobs = role === "admin" && adminView === "client-requests"
+    ? jobs.filter((job) => job.status === "new")
+    : role === "admin" && adminView === "assigned-requests"
+      ? jobs.filter((job) => job.status !== "new")
+      : jobs;
+  const filteredJobs = sectionJobs.filter((job) => statusFilter === "all" || job.status === statusFilter);
+  const statusOptions = role === "admin" && adminView === "client-requests"
+    ? ["new"]
+    : role === "admin" && adminView === "assigned-requests"
+      ? ["accepted", "assigned", "confirmed", "on_the_way", "working", "done", "declined"]
+      : ["new", "accepted", "assigned", "confirmed", "on_the_way", "working", "done", "declined"];
+
   return <>
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
     {role === "admin" && adminView === "add-technician" && <section className="staff-panel" aria-labelledby="staff-team-heading">
-      <div className="staff-panel__heading"><div><p className="eyebrow">Staff</p><h2 id="staff-team-heading">Team and accounts</h2></div><p>New accounts can sign in as soon as they are created.</p></div>
+      <div className="staff-panel__heading"><div><p className="eyebrow">Staff</p><h2 id="staff-team-heading">Add technician</h2></div><p>Create a staff account and choose the services they handle.</p></div>
       <div className="staff-roster"><h3>Active technicians</h3>{technicians.length ? <ul>{technicians.map((tech) => <li key={tech.id}><strong>{tech.full_name}</strong><span>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</span></li>)}</ul> : <p className="staff-muted">No active technicians yet.</p>}</div>
       <form className="staff-form staff-form--grid" onSubmit={addTechnician}>
         <label>Full name<input name="fullName" required maxLength={120} autoComplete="name" /></label>
-        <label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>        <label>Address<input name="address" required maxLength={500} autoComplete="street-address" /></label>
+        <label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
+        <label>Address<input name="address" required maxLength={500} autoComplete="street-address" /></label>
         <label>Initial password<input name="password" type="password" required minLength={10} maxLength={128} autoComplete="new-password" /></label>
         <label>Service skill<select name="skill" required defaultValue="plumbing"><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="both">Both services</option></select></label>
         <button className="button button--primary" disabled={busy === "team"}>{busy === "team" ? "Creating…" : "Create account"}</button>
       </form>
     </section>}
-    <div className="staff-filter"><label htmlFor="staff-status-filter">Filter requests</label><select id="staff-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{["new", "accepted", "assigned", "confirmed", "on_the_way", "working", "done", "declined"].map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select><span>{visibleJobs.filter((job) => statusFilter === "all" || job.status === statusFilter).length} requests</span></div>
-    <div className="staff-jobs">{visibleJobs.filter((job) => statusFilter === "all" || job.status === statusFilter).map((job) => <article className="staff-job" key={job.id}>
+    {!(role === "admin" && adminView === "add-technician") && <>
+    {role === "admin" && <div className="admin-requests-heading"><h2>{adminView === "client-requests" ? "Client requests" : "Assigned requests"}</h2><p>{adminView === "client-requests" ? "Review each new request and accept or decline it." : "Assign accepted requests to a technician and follow their progress."}</p></div>}
+    <div className="staff-filter"><label htmlFor="staff-status-filter">Filter requests</label><select id="staff-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statusOptions.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select><span>{filteredJobs.length} requests</span></div>
+    <div className="staff-jobs">{filteredJobs.map((job) => <article className="staff-job" key={job.id}>
       <div className="staff-job__heading"><div><p className="eyebrow">{job.code}</p><h2>{job.service}{job.is_emergency ? <span className="staff-emergency">Emergency</span> : null}</h2><p className="staff-muted">{new Date(job.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</p></div><span className={`status-badge status-badge--${job.status}`}>{job.status.replaceAll("_", " ")}</span></div>
       <dl className="staff-job__details"><div><dt>Customer</dt><dd>{job.full_name}</dd></div><div><dt>Service</dt><dd>{job.service}</dd></div>{role === "admin" && job.email && <div><dt>Email</dt><dd><a href={`mailto:${job.email}`}>{job.email}</a></dd></div>}<div><dt>Phone</dt><dd><a href={`tel:${job.phone.replace(/[^+\d]/g, "")}`}>{job.phone}</a></dd></div><div className="staff-job__address"><dt>Address</dt><dd>{job.address}</dd></div></dl>
       <div className="staff-job__action-row">{actionsFor(job)}</div>
       <details className="staff-history"><summary>Request updates ({job.updates.length})</summary><ol>{job.updates.map((update, index) => <li key={`${update.created_at}-${index}`}><strong>{update.status.replaceAll("_", " ")}</strong><span>{update.message}</span><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</time></li>)}</ol></details>
-    </article>)}{visibleJobs.filter((job) => statusFilter === "all" || job.status === statusFilter).length === 0 && <div className="staff-empty"><h2>{visibleJobs.length ? "No requests match this status" : "No requests to show"}</h2><p>{visibleJobs.length ? "Choose another status to see more requests." : "New requests will appear here when customers submit the form."}</p></div>}</div>
+    </article>)}{filteredJobs.length === 0 && <div className="staff-empty"><h2>{sectionJobs.length ? "No requests match this status" : role === "technician" ? "No requests to show" : adminView === "client-requests" ? "No new client requests" : "No assigned requests yet"}</h2><p>{sectionJobs.length ? "Choose another status to see more requests." : role === "technician" ? "Assigned jobs will appear here when they are ready for your work." : adminView === "client-requests" ? "New requests will appear here when customers submit the form." : "Accepted requests will appear here when they are ready for technician assignment."}</p></div>}</div>
+    </>}
   </>;
 }
 

@@ -24,10 +24,10 @@ export function AdminWorkspace({ jobs, technicians }: { jobs: StaffJob[]; techni
     <nav className="admin-section-grid" aria-label="Admin tools">
       {adminSections.map((section) => {
         const count = section.id === "add-technician" ? technicians.length : section.id === "client-requests" ? newRequests : assignedRequests;
-        return <button className={"admin-section-card" + (selected === section.id ? " is-active" : "")} key={section.id} type="button" aria-pressed={selected === section.id} aria-controls="admin-section-content" onClick={() => setSelected(section.id)}>
+        return <button className={`admin-section-card${selected === section.id ? " is-active" : ""}`} key={section.id} type="button" aria-pressed={selected === section.id} aria-controls="admin-section-content" onClick={() => setSelected(section.id)}>
           <span className="admin-section-card__icon"><SectionIcon id={section.id} /></span>
           <span className="admin-section-card__body"><strong>{section.title}</strong><small>{section.description}</small></span>
-          <span className="admin-section-card__count" aria-label={String(count) + (section.id === "add-technician" ? " technicians" : " requests")}>{count}</span>
+          <span className="admin-section-card__count" aria-label={`${count} ${section.id === "add-technician" ? "technicians" : "requests"}`}>{count}</span>
         </button>;
       })}
     </nav>
