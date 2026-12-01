@@ -37,7 +37,14 @@ async function AdminContent() {
   const updatesResponse = ids.length ? await fetch(`${config.url}/rest/v1/job_updates?${updateQuery}`, { headers, cache: "no-store" }) : null;
   if (updatesResponse && !updatesResponse.ok) return <main className="staff-page"><p className="staff-error">Could not load request timelines. Please refresh the page.</p></main>;
   const updates = updatesResponse ? (await updatesResponse.json()) as ({ enquiry_id: string; status: string; message: string; created_at: string })[] : [];
-  const jobs: StaffJob[] = enquiries.map((enquiry) => ({ ...enquiry, updates: updates.filter((update) => update.enquiry_id === enquiry.id).map(({ status, message, created_at }) => ({ status, message, created_at })) }));
+  const declinedByName = new Map<string, string>();
+  for (const update of updates) {
+    if (update.status !== "reassignment_needed") continue;
+    declinedByName.delete(update.enquiry_id);
+    const match = update.message.match(/^Technician (.+?) declined this assignment\./);
+    if (match) declinedByName.set(update.enquiry_id, match[1]);
+  }
+  const jobs: StaffJob[] = enquiries.map((enquiry) => ({ ...enquiry, declined_by_name: declinedByName.get(enquiry.id) ?? null, updates: updates.filter((update) => update.enquiry_id === enquiry.id).map(({ status, message, created_at }) => ({ status, message, created_at })) }));
 
   return <main className="staff-page"><div className="staff-page__top"><Link className="tracking-home-link" href="/">← Back to HandyFix</Link><StaffLogout /></div><header className="staff-page__heading"><div><p className="eyebrow">Admin workspace</p><h1>Workspace</h1><p>Choose a tool below to manage staff and service requests.</p></div><span>{staff.profile.full_name}</span></header><AdminWorkspace jobs={jobs} technicians={technicians} /></main>;
 }

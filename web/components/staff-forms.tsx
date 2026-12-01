@@ -40,7 +40,7 @@ export function LoginForm() {
   </form>;
 }
 
-export type StaffJob = { id: string; code: string; full_name: string; email?: string; phone: string; address: string; service: string; job_description: string; is_emergency: boolean; status: string; assigned_to: string | null; created_at: string; updates: { status: string; message: string; created_at: string }[] };
+export type StaffJob = { id: string; code: string; full_name: string; email?: string; phone: string; address: string; service: string; job_description: string; is_emergency: boolean; status: string; assigned_to: string | null; declined_by_name?: string | null; created_at: string; updates: { status: string; message: string; created_at: string }[] };
 export type StaffTechnician = { id: string; full_name: string; email: string; address: string; phone: string; skill: string; active: boolean };
 export type AdminView = "add-technician" | "technicians" | "client-requests" | "assigned-requests";
 
@@ -117,13 +117,13 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   const sectionJobs = role === "admin" && adminView === "client-requests"
     ? visibleJobs.filter((job) => job.status === "new")
     : role === "admin" && adminView === "assigned-requests"
-      ? visibleJobs.filter((job) => job.status !== "new" && job.status !== "deleted")
+      ? visibleJobs.filter((job) => job.status !== "new" && job.status !== "deleted" && job.status !== "done")
       : visibleJobs;
   const filteredJobs = sectionJobs.filter((job) => statusFilter === "all" || job.status === statusFilter);
   const statusOptions = role === "admin" && adminView === "client-requests"
     ? ["new"]
     : role === "admin" && adminView === "assigned-requests"
-      ? ["accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "working", "done", "declined"]
+      ? ["accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "working", "declined"]
       : ["new", "accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "working", "done", "declined"];
 
   return <>
@@ -142,9 +142,9 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     </section>}
     {!(role === "admin" && adminView === "add-technician") && <>
     {role === "admin" && <div className="admin-requests-heading"><h2>{adminView === "client-requests" ? "Client requests" : "Assigned requests"}</h2><p>{adminView === "client-requests" ? "Review new requests, accept them, or delete them from the queue." : "Assign accepted requests, reassign declined jobs, and follow their progress."}</p></div>}
-    <div className="staff-filter"><label htmlFor="staff-status-filter">Filter requests</label><select id="staff-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statusOptions.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select><span>{filteredJobs.length} requests</span></div>
+    <div className="staff-filter"><label htmlFor="staff-status-filter">Filter requests</label><select id="staff-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statusOptions.map((status) => <option key={status} value={status}>{status === "reassignment_needed" ? "Declined / ready to reassign" : status.replaceAll("_", " ")}</option>)}</select><span>{filteredJobs.length} requests</span></div>
     <div className="staff-jobs">{filteredJobs.map((job) => <article className="staff-job" key={job.id}>
-      <div className="staff-job__heading"><div><p className="eyebrow">{job.code}</p><h2>{job.service}{job.is_emergency ? <span className="staff-emergency">Emergency</span> : null}</h2><p className="staff-muted">{new Date(job.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</p></div><span className={`status-badge status-badge--${job.status}`}>{job.status.replaceAll("_", " ")}</span></div>
+      <div className="staff-job__heading"><div><p className="eyebrow">{job.code}</p><h2>{job.service}{job.is_emergency ? <span className="staff-emergency">Emergency</span> : null}</h2><p className="staff-muted">{new Date(job.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</p>{job.status === "reassignment_needed" && job.declined_by_name && <p className="staff-muted">Declined by {job.declined_by_name} · Ready to reassign</p>}</div><span className={`status-badge status-badge--${job.status}`}>{job.status === "reassignment_needed" ? job.declined_by_name ? "Declined" : "Reassignment needed" : job.status.replaceAll("_", " ")}</span></div>
       <dl className="staff-job__details"><div><dt>Customer</dt><dd>{job.full_name}</dd></div><div><dt>Service</dt><dd>{job.service}</dd></div>{role === "admin" && job.email && <div><dt>Email</dt><dd><a href={`mailto:${job.email}`}>{job.email}</a></dd></div>}<div><dt>Phone</dt><dd><a href={`tel:${job.phone.replace(/[^+\d]/g, "")}`}>{job.phone}</a></dd></div><div className="staff-job__address"><dt>Address</dt><dd>{job.address}</dd></div><div className="staff-job__description"><dt>Job description</dt><dd>{job.job_description || "No description provided."}</dd></div></dl>
       <div className="staff-job__action-row">{actionsFor(job)}</div>
       <details className="staff-history"><summary>Request updates ({job.updates.length})</summary><ol>{job.updates.map((update, index) => <li key={`${update.created_at}-${index}`}><strong>{update.status.replaceAll("_", " ")}</strong><span>{update.message}</span><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</time></li>)}</ol></details>
