@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Script from "next/script";
+import Image from "next/image";
 
 declare global {
   interface Window {
@@ -68,7 +69,17 @@ export function ChatbotLauncher() {
           HandyFix ChatBot
         </span>
         <span className="chatbot-launcher__icon" aria-hidden="true">
-          {isOpen ? "×" : "Chat"}
+          {isOpen ? (
+            "×"
+          ) : (
+            <Image
+              src="/images/brand/handyfix-house-mark.png"
+              alt=""
+              width={38}
+              height={38}
+              className="chatbot-launcher__mark"
+            />
+          )}
         </span>
       </button>
     </>

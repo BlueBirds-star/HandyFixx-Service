@@ -268,7 +268,8 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .chatbot-launcher { position: fixed; z-index: 20; right: 20px; bottom: 22px; min-height: 58px; padding: 0; display: flex; align-items: stretch; border: 0; border-radius: 8px; overflow: hidden; background: #f59e0b; color: #172554; box-shadow: 0 8px 26px rgb(15 23 42 / .22); cursor: pointer; }
 .chatbot-launcher:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .chatbot-launcher__label { padding: 10px 9px; display: grid; place-items: center; font-size: 12px; font-weight: 800; writing-mode: vertical-rl; transform: rotate(180deg); }
-.chatbot-launcher__icon { width: 58px; display: grid; place-items: center; background: var(--accent); color: white; font-size: 13px; font-weight: 800; }
+.chatbot-launcher__icon { width: 58px; display: grid; place-items: center; background: var(--accent); color: white; font-size: 29px; font-weight: 500; }
+.chatbot-launcher__mark { display: block; border-radius: 4px; background: white; object-fit: contain; }
 .chatbot-launcher.is-open .chatbot-launcher__label { display: none; }
 .chatbot-launcher.is-open .chatbot-launcher__icon { font-size: 29px; }
 @media (max-width: 760px) { .chatbot-launcher { right: 14px; bottom: 14px; min-height: 52px; }.chatbot-launcher__icon { width: 52px; } }
