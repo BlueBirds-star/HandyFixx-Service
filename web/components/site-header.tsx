@@ -1,11 +1,33 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { contact, emergencyCopy } from "@/content/site";
 
 export function SiteHeader() {
+  const headerRef = useRef<HTMLElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const spacer = spacerRef.current;
+    if (!header || !spacer) return;
+
+    const syncHeaderSpace = () => {
+      spacer.style.height = `${header.getBoundingClientRect().height}px`;
+    };
+
+    syncHeaderSpace();
+    const observer = new ResizeObserver(syncHeaderSpace);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <header className="site-sticky-header">
+    <>
+    <header ref={headerRef} className="site-sticky-header">
       <div className="site-header">
         <Link className="brand" href="/" aria-label="HandyFix Services home">
           <Image
@@ -34,5 +56,7 @@ export function SiteHeader() {
         <a href={contact.emergencyHref}>Call {contact.emergencyNumber}</a>
       </div>
     </header>
+    <div ref={spacerRef} className="site-sticky-header-spacer" aria-hidden="true" />
+    </>
   );
 }
