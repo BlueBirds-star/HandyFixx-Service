@@ -63,7 +63,7 @@ export function GalleryLightbox() {
 
   return (
     <>
-      <div ref={gallery} className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service photos and illustrations. Swipe or scroll horizontally to browse." tabIndex={0} onScroll={loopGallery}>
+      <div ref={gallery} className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service photo gallery. Swipe or scroll horizontally to browse." tabIndex={0} onScroll={loopGallery}>
         {["before", "middle", "after"].map((copy) => <div className="gallery-loop-copy" data-gallery-copy={copy === "middle" ? "middle" : undefined} aria-hidden={copy !== "middle"} key={copy}>
           {serviceImages.map((image, index) => (
             <button className={`gallery-item gallery-item--${index + 1}`} key={image.file} type="button" tabIndex={copy === "middle" ? 0 : -1} onClick={() => open(index)} aria-label={`View image ${index + 1}: ${image.alt}`}>
