@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Script from "next/script";
 
 const injectUrl = "https://cdn.botpress.cloud/webchat/v5.0/inject.js";
@@ -19,6 +19,37 @@ function isAllowedConfigUrl(value: string) {
 export function BotpressEmbed() {
   const [injectReady, setInjectReady] = useState(false);
   const [configFailed, setConfigFailed] = useState(false);
+
+  useEffect(() => {
+    if (!injectReady) return;
+
+    type BotpressApi = {
+      config?: (options: { configuration: { color: string } }) => void;
+      on?: (event: string, callback: () => void) => (() => void) | void;
+    };
+
+    const botpress = (window as Window & { botpress?: BotpressApi }).botpress;
+    if (!botpress) return;
+
+    const updateLauncherColor = () => {
+      botpress.config?.({
+        configuration: {
+          // Keep the launcher in the site accent when dark mode is active,
+          // and return to Botpress's default blue in light mode.
+          color: document.documentElement.classList.contains("dark") ? "#0f766e" : "#3276EA",
+        },
+      });
+    };
+
+    const unsubscribe = botpress.on?.("webchat:initialized", updateLauncherColor);
+    const themeObserver = new MutationObserver(updateLauncherColor);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    return () => {
+      themeObserver.disconnect();
+      unsubscribe?.();
+    };
+  }, [injectReady]);
 
   if (!isAllowedConfigUrl(configUrl) || configFailed) return null;
 
