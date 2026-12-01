@@ -672,6 +672,14 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   border: 4mm solid var(--nav-bg);
 }
 
+:root:not(.dark) .hero__background-image,
+:root:not(.dark) .service-card__image img,
+:root:not(.dark) .gallery-item img,
+:root:not(.dark) .gallery-lightbox__media img {
+  border: 1.5mm solid var(--nav-bg);
+}
+:root:not(.dark) .emergency-panel img { border: 0; }
+
 .dark .hero__background-image,
 .dark .service-card__image img,
 .dark .gallery-item img,
