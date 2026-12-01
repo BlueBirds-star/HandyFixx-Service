@@ -17,7 +17,7 @@
   --footer-bg: #eaf2f0;
   --footer-foreground: #1e293b;
   --footer-muted: #475569;
-  --nav-bg: #14532d;
+  --nav-bg: var(--accent);
   --nav-text: #ffffff;
   --nav-border: #166534;
 }
