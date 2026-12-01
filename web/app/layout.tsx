@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { ChatbotLauncher } from "@/components/chatbot-launcher";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -27,7 +26,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <div className="app-shell">
             {children}
-            <ChatbotLauncher />
           </div>
         </Providers>
       </body>
