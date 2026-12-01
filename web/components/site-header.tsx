@@ -19,7 +19,7 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
     if (!header || !spacer) return;
 
     const syncHeaderSpace = () => {
-      spacer.style.height = `${header.getBoundingClientRect().height}px`;
+      spacer.style.height = String(header.getBoundingClientRect().height) + "px";
     };
 
     syncHeaderSpace();
@@ -30,22 +30,20 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
 
   return (
     <>
-    <header ref={headerRef} className={`site-sticky-header${themeOnly ? " site-sticky-header--theme-only" : ""}`}>
+    <header ref={headerRef} className={"site-sticky-header" + (themeOnly ? " site-sticky-header--theme-only" : "")}>
       <div className="site-header">
         {themeOnly ? (
-          <nav className="header-actions" aria-label="Appearance settings">
-            <ThemeToggle />
-          </nav>
+          <>
+            <div className="staff-header-brand">
+              <Image className="brand__mark" src="/images/brand/handyfix-house-mark.png" alt="HandyFix Services logo" width={512} height={512} />
+              <span className="brand__name">HandyFix Services</span>
+            </div>
+            <nav className="header-actions" aria-label="Appearance settings"><ThemeToggle /></nav>
+          </>
         ) : (
           <>
         <Link className="brand" href="/" aria-label="HandyFix Services home">
-          <Image
-            className="brand__mark"
-            src="/images/brand/handyfix-house-mark.png"
-            alt=""
-            width={512}
-            height={512}
-          />
+          <Image className="brand__mark" src="/images/brand/handyfix-house-mark.png" alt="" width={512} height={512} />
           <span className="brand__name">HandyFix Services</span>
         </Link>
         <nav className="header-actions" aria-label="Quick links">
@@ -69,7 +67,7 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
         </div>
       )}
     </header>
-    <div ref={spacerRef} className={`site-sticky-header-spacer${themeOnly ? " site-sticky-header-spacer--compact" : ""}`} aria-hidden="true" />
+    <div ref={spacerRef} className={"site-sticky-header-spacer" + (themeOnly ? " site-sticky-header-spacer--compact" : "")} aria-hidden="true" />
     </>
   );
 }
