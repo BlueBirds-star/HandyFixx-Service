@@ -184,9 +184,17 @@ a {
 }
 
 .theme-toggle__icon {
-  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
   line-height: 1;
 }
+.theme-toggle__icon svg { width: 100%; height: 100%; display: block; }
+.theme-toggle__icon--sun { color: #d97706; }
+.dark .theme-toggle__icon--sun { color: #fbbf24; }
+.theme-toggle__icon--moon { color: var(--accent-text); }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .header-main-links { display: contents; }
 .header-whatsapp { min-height: 40px; padding: 0 15px; display: inline-flex; align-items: center; gap: 6px; border-radius: 5px; background: var(--whatsapp); color: white; font-size: 13px; font-weight: 750; text-decoration: none; }
