@@ -556,6 +556,16 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-sticky-header--theme-only .staff-header-brand .brand__name { font-size: clamp(10px, 3.8vw, 12px); white-space: nowrap; }
   .site-sticky-header--theme-only .theme-toggle { min-height: 36px; padding-inline: 8px; gap: 5px; font-size: 12px; }
 }
+
+@media (max-width: 560px) {
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-actions { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 7px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-whatsapp,
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-staff-link,
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-quick-link { width: auto; min-width: 0; min-height: 48px; padding-inline: 5px; flex: none; justify-content: center; gap: 4px; font-size: 10px; line-height: 1.2; text-align: center; white-space: normal; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-quick-link span { position: static; width: auto; height: auto; padding: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-quick-link svg { width: 16px; height: 16px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle { width: 100%; min-height: 40px; grid-column: 3; grid-row: 2; flex: none; }
+}
 .site-sticky-header--theme-only .header-actions { width: auto; justify-content: flex-end; }
 .site-sticky-header--theme-only .theme-toggle { width: auto; min-height: 40px; padding: 0 12px; flex: 0 0 auto; font-size: 13px; }
 .site-sticky-header-spacer--compact { height: 56px; }
