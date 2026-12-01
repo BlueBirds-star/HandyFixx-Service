@@ -53,9 +53,9 @@
   --footer-bg: #151e24;
   --footer-foreground: #edf2f0;
   --footer-muted: #a8b9b7;
-  --nav-bg: #86efac;
-  --nav-text: #052e16;
-  --nav-border: #4ade80;
+  --nav-bg: var(--accent);
+  --nav-text: #ffffff;
+  --nav-border: var(--accent);
 }
 
 * {
