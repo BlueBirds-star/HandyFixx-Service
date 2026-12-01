@@ -171,7 +171,9 @@ a {
   line-height: 1;
 }
 .header-actions { display: flex; align-items: center; gap: 12px; }
-.header-whatsapp { min-height: 40px; padding: 0 15px; display: inline-flex; align-items: center; border-radius: 5px; background: var(--whatsapp); color: white; font-size: 13px; font-weight: 750; text-decoration: none; }
+.header-main-links { display: contents; }
+.header-whatsapp { min-height: 40px; padding: 0 15px; display: inline-flex; align-items: center; gap: 6px; border-radius: 5px; background: var(--whatsapp); color: white; font-size: 13px; font-weight: 750; text-decoration: none; }
+.header-whatsapp svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .header-staff-link { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--accent); border-radius: 5px; background: var(--accent); color: var(--accent-contrast); font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
 .header-staff-link svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .header-staff-link:hover { filter: brightness(.94); }
@@ -547,16 +549,14 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 
 @media (max-width: 560px) {
   .site-sticky-header:not(.site-sticky-header--theme-only) .brand__name { font-size: clamp(20px, 6.5vw, 28px); font-weight: 900; letter-spacing: -.035em; }
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-actions { width: min(100%, 220px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 5px; }
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-whatsapp,
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-staff-link,
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-quick-link { width: 100%; min-width: 0; min-height: 34px; padding: 0 9px; flex: none; justify-content: flex-start; gap: 8px; font-size: 11px; line-height: 1.2; text-align: left; white-space: nowrap; }
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-whatsapp,
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-staff-link { width: 100%; min-width: 0; min-height: 34px; padding-inline: 9px; flex: none; justify-content: flex-start; gap: 8px; font-size: 11px; }
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-quick-link span { position: static; width: auto; height: auto; padding: 0; overflow: visible; clip: auto; clip-path: none; white-space: nowrap; }
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-quick-link svg,
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-staff-link svg { width: 15px; height: 15px; }
-  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle { width: 100%; min-height: 32px; grid-column: auto; grid-row: auto; flex: none; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-actions { width: min(100%, 230px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: center; gap: 6px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a { width: 36px; min-width: 36px; min-height: 36px; padding: 0; flex: 0 0 36px; justify-content: center; gap: 0; font-size: 0; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a svg { width: 18px; height: 18px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links span,
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle > span:not(.theme-toggle__icon) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle { width: 36px; min-height: 36px; padding: 0; grid-column: 2; grid-row: 1; flex: none; font-size: 0; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle__icon { font-size: 17px; }
 }
 .site-sticky-header--theme-only .header-actions { width: auto; justify-content: flex-end; }
 .site-sticky-header--theme-only .theme-toggle { width: auto; min-height: 40px; padding: 0 12px; flex: 0 0 auto; font-size: 13px; }
