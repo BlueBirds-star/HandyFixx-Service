@@ -16,8 +16,9 @@ export async function POST(request: Request) {
   const email = typeof values.email === "string" ? values.email.trim().toLowerCase() : "";
   const password = typeof values.password === "string" ? values.password : "";
   const skill = values.skill;
-  if (fullName.length < 1 || fullName.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || password.length < 10 || password.length > 128 || !["plumbing", "electrical", "both"].includes(String(skill))) {
-    return NextResponse.json({ error: "Enter a name, valid email, 10-character password and service skill." }, { status: 400 });
+  const address = typeof values.address === "string" ? values.address.trim() : "";
+  if (fullName.length < 1 || fullName.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || password.length < 10 || password.length > 128 || address.length < 1 || address.length > 500 || !["plumbing", "electrical", "both"].includes(String(skill))) {
+    return NextResponse.json({ error: "Enter a name, valid email, address, 10-character password and service skill." }, { status: 400 });
   }
 
   try {
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
 
     const profileResponse = await fetch(`${config.url}/rest/v1/profiles`, {
       method: "POST", headers: { apikey: config.anonKey, Authorization: `Bearer ${staff.accessToken}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ id: created.id, full_name: fullName, role: "technician", skill, active: true }), cache: "no-store",
+      body: JSON.stringify({ id: created.id, full_name: fullName, role: "technician", skill, address, active: true }), cache: "no-store",
     });
     if (!profileResponse.ok) {
       await fetch(`${config.url}/auth/v1/admin/users/${created.id}`, { method: "DELETE", headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` }, cache: "no-store" });
