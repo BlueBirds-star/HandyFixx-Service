@@ -71,7 +71,6 @@ export function HeroSlideshow() {
       ))}
       <figcaption>
         <span>{heroImages[active].alt.replace(/^Illustration of /, "")}</span>
-        <small>AI-generated illustration</small>
       </figcaption>
       <div className="hero__controls" role="group" aria-label="Slideshow controls">
         <button type="button" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused((value) => !value)}>{paused ? "▶" : "Ⅱ"}</button>
