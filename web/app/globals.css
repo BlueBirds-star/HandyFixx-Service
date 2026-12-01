@@ -268,6 +268,10 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .site-footer { padding-block: 38px; border-top: 1px solid var(--border); background: var(--footer-bg); color: var(--footer-foreground); }.site-footer__inner { display: grid; grid-template-columns: 1fr 2fr 2fr; gap: 22px; align-items: start; }.footer-brand { width: 148px; display: block; padding: 6px; border: 1px solid var(--border); border-radius: 5px; background: #fff; }.footer-brand img { width: 100%; height: auto; display: block; }.site-footer p { margin: 0; color: var(--footer-muted); font-size: 13px; line-height: 1.7; }.footer-links { display: flex; flex-direction: column; gap: 9px; }.footer-links a { color: var(--footer-foreground); font-size: 13px; font-weight: 600; text-decoration: none; }.footer-links a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }.site-footer small { grid-column: 2 / -1; color: var(--footer-muted); font-size: 11px; line-height: 1.6; }
 .privacy-page { padding-block: 28px 72px; }.privacy-page__content { max-width: 800px; margin: 36px auto 0; }.privacy-page__content h1 { margin: 0 0 8px; font-family: var(--font-jakarta), sans-serif; font-size: clamp(34px, 6vw, 48px); }.privacy-page__updated { color: var(--muted); font-size: 13px; }.privacy-page__content h2 { margin: 30px 0 8px; font-size: 19px; }.privacy-page__content p { color: var(--muted); font-size: 15px; line-height: 1.8; }.privacy-page__content strong { color: var(--foreground); }.privacy-page__content a:not(.tracking-home-link) { color: var(--accent-text); text-underline-offset: 3px; }
 
+.home-page .site-footer { border-top-color: var(--nav-border); background: var(--nav-bg); color: var(--nav-text); }
+.home-page .site-footer p, .home-page .footer-links a { color: var(--nav-text); }
+.home-page .footer-links a:hover { color: var(--highlight); }
+
 .dark .emergency-panel { border-color: #7f1d1d; background: #2c1c20; color: #fee2e2; }.dark .emergency-panel p:not(.eyebrow) { color: #fecaca; }.dark .emergency-strip { border-color: #7f1d1d; background: #3b1c22; color: #fecaca; }
 
 @media (max-width: 760px) {
