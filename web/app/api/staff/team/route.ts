@@ -125,3 +125,40 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Technician profiles are temporarily unavailable." }, { status: 503 });
   }
 }
+
+export async function DELETE(request: Request) {
+  const staff = await getStaffContext();
+  if (!staff || staff.profile.role !== "admin") return NextResponse.json({ error: "Only an active administrator can delete technician accounts." }, { status: 403 });
+  const config = supabaseConfig();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!config || !serviceKey) return NextResponse.json({ error: "Technician account deletion is temporarily unavailable." }, { status: 503 });
+
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Choose a technician and try again." }, { status: 400 }); }
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Choose a technician and try again." }, { status: 400 });
+  const technicianId = typeof (body as Record<string, unknown>).technicianId === "string" ? String((body as Record<string, unknown>).technicianId) : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(technicianId)) {
+    return NextResponse.json({ error: "Choose a valid technician account." }, { status: 400 });
+  }
+
+  const serviceHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
+  const profileQuery = new URLSearchParams({ select: "id", id: `eq.${technicianId}`, role: "eq.technician" });
+  const activeJobQuery = new URLSearchParams({ select: "id", assigned_to: `eq.${technicianId}`, status: "in.(assigned,confirmed,on_the_way,working)", limit: "1" });
+  try {
+    const profileResponse = await fetch(`${config.url}/rest/v1/profiles?${profileQuery}`, { headers: serviceHeaders, cache: "no-store" });
+    if (!profileResponse.ok) return NextResponse.json({ error: "The technician account could not be checked." }, { status: 502 });
+    const profiles = (await profileResponse.json()) as { id: string }[];
+    if (!profiles.length) return NextResponse.json({ error: "This technician no longer exists." }, { status: 404 });
+
+    const activeJobsResponse = await fetch(`${config.url}/rest/v1/enquiries?${activeJobQuery}`, { headers: serviceHeaders, cache: "no-store" });
+    if (!activeJobsResponse.ok) return NextResponse.json({ error: "Assigned requests could not be checked. Please try again." }, { status: 502 });
+    const activeJobs = (await activeJobsResponse.json()) as { id: string }[];
+    if (activeJobs.length) return NextResponse.json({ error: "Reassign or complete this technician’s active jobs before deleting the account." }, { status: 409 });
+
+    const deleteResponse = await fetch(`${config.url}/auth/v1/admin/users/${technicianId}`, { method: "DELETE", headers: serviceHeaders, cache: "no-store" });
+    if (!deleteResponse.ok) return NextResponse.json({ error: "The technician account could not be deleted." }, { status: 502 });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Technician account deletion is temporarily unavailable." }, { status: 503 });
+  }
+}

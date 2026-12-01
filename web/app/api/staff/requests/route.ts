@@ -33,6 +33,7 @@ export async function POST(request: Request) {
   if (staff.profile.role === "admin") {
     if (action === "accept" && current.status === "new") patch = { status: "accepted" };
     else if (action === "delete" && current.status === "new") patch = { status: "deleted" };
+    else if (action === "unassign" && current.status === "assigned") patch = { status: "reassignment_needed", assigned_to: null };
     else if (action === "assign" && ["accepted", "reassignment_needed"].includes(current.status) && isId(values.technicianId)) {
       const profileQuery = new URLSearchParams({ select: "id,skill,active,role", id: `eq.${values.technicianId}`, limit: "1" });
       const profileResponse = await fetch(`${config.url}/rest/v1/profiles?${profileQuery}`, { headers, cache: "no-store" });

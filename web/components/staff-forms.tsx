@@ -65,6 +65,8 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       const result = await sendStaffAction("/api/staff/requests", body);
       const actionMessage = body.action === "accept"
         ? "Request accepted. The customer can see the update on their tracking page."
+        : body.action === "unassign"
+          ? "Technician unassigned. The request is back with the admin for reassignment."
         : body.action === "decline"
           ? "Request returned to the admin for reassignment."
         : body.action === "delete"
@@ -106,6 +108,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       return <button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "advance", enquiryId: job.id, nextStatus: status })}>{busy === job.id ? "Saving…" : label[status]}</button>;
     }
     if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;
+    if (job.status === "assigned") return <button className="button button--quiet" disabled={busy === job.id} onClick={() => void act(job.id, { action: "unassign", enquiryId: job.id })}>{busy === job.id ? "Saving…" : "Return to admin for reassignment"}</button>;
     if (job.status === "accepted" || job.status === "reassignment_needed") return <label className="staff-assign">{job.status === "reassignment_needed" ? "Reassign technician" : "Assign technician"}<select value={job.assigned_to ?? ""} onChange={(event) => void act(job.id, { action: "assign", enquiryId: job.id, technicianId: event.target.value })}><option value="">Choose a technician</option>{technicians.filter((tech) => tech.active && (tech.skill === "both" || tech.skill === job.service.toLowerCase())).map((tech) => <option key={tech.id} value={tech.id}>{tech.full_name}</option>)}</select></label>;
     return <p className="staff-muted">{job.assigned_to ? `Assigned to ${technicians.find((tech) => tech.id === job.assigned_to)?.full_name ?? "a technician"}.` : "No further action needed."}</p>;
   }
@@ -153,6 +156,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
 
 export function TechnicianProfiles({ technicians }: { technicians: StaffTechnician[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -182,11 +186,28 @@ export function TechnicianProfiles({ technicians }: { technicians: StaffTechnici
     finally { setBusy(false); }
   }
 
+  async function deleteTechnician(technician: StaffTechnician) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/staff/team", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ technicianId: technician.id }),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "The technician account could not be deleted.");
+      setMessage(`${technician.full_name}’s account was deleted and their sign-in access was removed.`);
+      setEditingId(null); setDeleteConfirmationId(null); router.refresh();
+    } catch (issue) { setError(issue instanceof Error ? issue.message : "The technician account could not be deleted."); }
+    finally { setBusy(false); }
+  }
+
   return <section className="staff-panel" aria-labelledby="technician-profiles-heading">
     <div className="staff-panel__heading"><div><p className="eyebrow">Team management</p><h2 id="technician-profiles-heading">Technicians</h2></div><p>View and update technician account and service details.</p></div>
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
     {technicians.length ? <div className="technician-profile-list">{technicians.map((tech) => <article className="technician-profile" key={tech.id}>
-      <div className="technician-profile__heading"><div><h3>{tech.full_name}</h3><p>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</p></div><span className={`status-badge${tech.active ? "" : " status-badge--declined"}`}>{tech.active ? "Active" : "Inactive"}</span><button className="button button--quiet" type="button" aria-expanded={editingId === tech.id} onClick={() => { setError(""); setMessage(""); setEditingId(editingId === tech.id ? null : tech.id); }}>{editingId === tech.id ? "Close editor" : "Edit profile"}</button></div>
+      <div className="technician-profile__heading"><div><h3>{tech.full_name}</h3><p>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</p></div><span className={`status-badge${tech.active ? "" : " status-badge--declined"}`}>{tech.active ? "Active" : "Inactive"}</span><div className="technician-profile__heading-actions"><button className="button button--quiet" type="button" aria-expanded={editingId === tech.id} onClick={() => { setError(""); setMessage(""); setEditingId(editingId === tech.id ? null : tech.id); }}>{editingId === tech.id ? "Close editor" : "Edit profile"}</button><button className="technician-profile__delete-button" type="button" onClick={() => { setError(""); setMessage(""); setDeleteConfirmationId(deleteConfirmationId === tech.id ? null : tech.id); }}>Delete technician</button></div></div>
+      {deleteConfirmationId === tech.id && <div className="technician-profile__delete-confirmation" role="group" aria-label={`Confirm deletion of ${tech.full_name}`}><div><strong>Delete {tech.full_name}?</strong><p>This permanently deletes their sign-in account. Reassign or complete their active jobs first.</p></div><button className="button button--danger" type="button" disabled={busy} onClick={() => void deleteTechnician(tech)}>{busy ? "Deleting…" : "Confirm delete"}</button><button className="button button--quiet" type="button" disabled={busy} onClick={() => setDeleteConfirmationId(null)}>Cancel</button></div>}
       {editingId === tech.id && <form className="staff-form staff-form--grid technician-profile__form" onSubmit={(event) => void saveProfile(event, tech.id)}>
         <label>Full name<input name="fullName" required maxLength={120} defaultValue={tech.full_name} autoComplete="name" /></label>
         <label>Email address<input name="email" type="email" required maxLength={254} defaultValue={tech.email} autoComplete="email" /></label>
