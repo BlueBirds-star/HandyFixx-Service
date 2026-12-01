@@ -669,7 +669,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .dark .service-card,
 .dark .admin-section-card,
 .dark .feature-card {
-  border: 4mm solid var(--nav-bg);
+  border: 1.5mm solid var(--nav-bg);
 }
 
 :root:not(.dark) .hero__background-image,
@@ -684,7 +684,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .dark .service-card__image img,
 .dark .gallery-item img,
 .dark .gallery-lightbox__media img {
-  border: 3mm solid var(--nav-bg);
+  border: 1.5mm solid var(--nav-bg);
 }
 .dark .emergency-panel img { border: 0; }
 
