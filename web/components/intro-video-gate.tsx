@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export function IntroVideoGate({ children }: { children: ReactNode }) {
@@ -51,10 +50,6 @@ export function IntroVideoGate({ children }: { children: ReactNode }) {
             aria-label="HandyFix Services introduction video"
           />
           <div className="intro-gate__shade" aria-hidden="true" />
-          <div className="intro-gate__brand">
-            <Image src="/images/brand/handyfix-logo-header.webp" alt="HandyFix Services" width={510} height={251} priority />
-            <p>Electrical and plumbing help in Benin City.</p>
-          </div>
           <div className="intro-gate__controls">
             {playbackError && <p className="intro-gate__error" role="status">The video could not be played. You can continue to the website.</p>}
             <button className="intro-gate__button intro-gate__button--quiet" type="button" onClick={toggleMute}>
