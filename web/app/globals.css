@@ -295,7 +295,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .staff-page { width: min(100% - 40px, 1120px); min-height: 70vh; margin: 0 auto; padding-block: 30px 80px; }
 .staff-page__top { display: flex; align-items: center; justify-content: space-between; }
 .staff-page__heading { margin: 42px 0 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.admin-section-grid { margin: 26px 0 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.admin-section-grid { margin: 26px 0 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .admin-section-card { min-width: 0; min-height: 122px; padding: 18px; display: flex; align-items: center; gap: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--foreground); text-align: left; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease; }
 .admin-section-card:hover { transform: translateY(-2px); border-color: var(--accent); }
 .admin-section-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -348,7 +348,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 
 @media (max-width: 760px) {
   .tracking-page { padding-block: 28px 60px; }
-  .admin-section-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .admin-section-grid { gap: 10px; }
   .admin-section-card { min-height: 88px; padding: 14px; }
   .admin-section-card__icon { width: 42px; height: 42px; }
   .tracking-card__title-row { flex-direction: column; align-items: flex-start; }
