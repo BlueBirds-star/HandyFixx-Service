@@ -39,3 +39,9 @@ Apply the migration from the Supabase SQL Editor or with the Supabase CLI after 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in local `.env.local` and Vercel. The service role key is not needed for public request submission and must remain server-only for later staff-account administration. Never commit real values.
 
 Apply any new additive migration to the confirmed Supabase project before using the feature it enables. Applying earlier migrations does not apply later ones. The first admin and Auth settings must be configured separately.
+
+## Security hardening
+
+Apply `migrations/20261208000000_security_hardening.sql` before deploying the matching Next.js changes. It revokes anonymous access to request lookup and submission, and adds shared database-backed limits for sign-in, password recovery, request submission, password resets, and tracking lookups. Check that `api_rate_limits` has RLS enabled after applying it. Anonymous users submit and track requests through the Next.js server; only the server can call the database functions used for those operations.
+
+Set `SUPABASE_SERVICE_ROLE_KEY` and the deployed HTTPS `SITE_URL` in the hosting environment. The service role key must remain server-only and must never use the `NEXT_PUBLIC_` prefix. The hosting platform also needs to provide a trusted client IP in `x-vercel-forwarded-for`, `x-real-ip`, or `x-forwarded-for` for the per-address rate limits to work as intended.

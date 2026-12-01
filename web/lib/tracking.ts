@@ -1,3 +1,8 @@
+import "server-only";
+
+import { headers } from "next/headers";
+import { consumeRateLimit } from "@/lib/security";
+
 export type TrackingUpdate = {
   status: string;
   message: string;
@@ -26,7 +31,6 @@ const statuses = new Set(["new", "accepted", "assigned", "confirmed", "reassignm
 function isTimestamp(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
 }
-
 function parseEnquiry(value: unknown): TrackingEnquiry | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
@@ -69,16 +73,19 @@ export async function lookupEnquiry(rawCode: string): Promise<LookupResult> {
   const code = rawCode.trim().toUpperCase();
   if (!codePattern.test(code)) return { kind: "not-found" };
 
+  const rateLimit = await consumeRateLimit(await headers(), "tracking", 120, 600);
+  if (rateLimit !== "allowed") return { kind: "unavailable" };
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey) return { kind: "unavailable" };
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) return { kind: "unavailable" };
 
   try {
     const response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/lookup_enquiry`, {
       method: "POST",
       headers: {
-        apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`,
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ p_code: code }),
@@ -91,4 +98,4 @@ export async function lookupEnquiry(rawCode: string): Promise<LookupResult> {
   } catch {
     return { kind: "unavailable" };
   }
-}
+}\n

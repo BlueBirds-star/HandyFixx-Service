@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStaffContext, supabaseConfig } from "@/lib/staff-auth";
+import { readJsonBody } from "@/lib/security";
 
 export async function POST(request: Request) {
   const staff = await getStaffContext();
@@ -8,8 +9,9 @@ export async function POST(request: Request) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!config || !serviceKey) return NextResponse.json({ error: "Staff account setup is temporarily unavailable." }, { status: 503 });
 
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Check the technician details and try again." }, { status: 400 }); }
+  const parsed = await readJsonBody(request, 12_288);
+  if (!parsed.ok) return NextResponse.json({ error: "Check the technician details and try again." }, { status: 400 });
+  const body = parsed.value;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Check the technician details and try again." }, { status: 400 });
   const values = body as Record<string, unknown>;
   const fullName = typeof values.fullName === "string" ? values.fullName.trim() : "";
@@ -54,8 +56,9 @@ export async function PUT(request: Request) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!config || !serviceKey) return NextResponse.json({ error: "Technician profiles are temporarily unavailable." }, { status: 503 });
 
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Check the technician profile and try again." }, { status: 400 }); }
+  const parsed = await readJsonBody(request, 12_288);
+  if (!parsed.ok) return NextResponse.json({ error: "Check the technician profile and try again." }, { status: 400 });
+  const body = parsed.value;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Check the technician profile and try again." }, { status: 400 });
   const values = body as Record<string, unknown>;
   const technicianId = typeof values.technicianId === "string" ? values.technicianId : "";
@@ -133,8 +136,9 @@ export async function DELETE(request: Request) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!config || !serviceKey) return NextResponse.json({ error: "Technician account deletion is temporarily unavailable." }, { status: 503 });
 
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Choose a technician and try again." }, { status: 400 }); }
+  const parsed = await readJsonBody(request, 4_096);
+  if (!parsed.ok) return NextResponse.json({ error: "Choose a technician and try again." }, { status: 400 });
+  const body = parsed.value;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Choose a technician and try again." }, { status: 400 });
   const technicianId = typeof (body as Record<string, unknown>).technicianId === "string" ? String((body as Record<string, unknown>).technicianId) : "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(technicianId)) {

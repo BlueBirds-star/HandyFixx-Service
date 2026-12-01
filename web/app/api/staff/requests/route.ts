@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStaffContext, supabaseConfig } from "@/lib/staff-auth";
 import { customerStatusSms, sendCustomerSms } from "@/lib/customer-sms";
+import { readJsonBody } from "@/lib/security";
 
 type Values = Record<string, unknown>;
 const isId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
@@ -14,9 +15,9 @@ export async function POST(request: Request) {
   if (!staff) return NextResponse.json({ error: "Your session has ended. Please sign in again." }, { status: 401 });
   const config = supabaseConfig();
   if (!config) return NextResponse.json({ error: "Staff updates are temporarily unavailable." }, { status: 503 });
-  let values: Values;
-  try { const body: unknown = await request.json(); if (!body || typeof body !== "object") throw new Error(); values = body as Values; }
-  catch { return NextResponse.json({ error: "Check the request update and try again." }, { status: 400 }); }
+  const parsed = await readJsonBody(request, 4_096);
+  if (!parsed.ok || !parsed.value || typeof parsed.value !== "object") return NextResponse.json({ error: "Check the request update and try again." }, { status: 400 });
+  const values = parsed.value as Values;
   const action = values.action;
   const enquiryId = values.enquiryId;
   if (!isId(enquiryId)) return NextResponse.json({ error: "That request could not be found." }, { status: 400 });

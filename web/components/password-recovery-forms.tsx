@@ -44,15 +44,18 @@ export function ResetPasswordForm() {
   const [updated, setUpdated] = useState(false);
 
   useEffect(() => {
-    const values = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const token = values.get("access_token");
-    if (values.get("type") === "recovery" && token) {
-      setAccessToken(token);
-      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
-    } else {
-      setError("This reset link is invalid or expired. Request a new one to continue.");
-    }
-    setLinkChecked(true);
+    const timer = window.setTimeout(() => {
+      const values = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const token = values.get("access_token");
+      if (values.get("type") === "recovery" && token) {
+        setAccessToken(token);
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      } else {
+        setError("This reset link is invalid or expired. Request a new one to continue.");
+      }
+      setLinkChecked(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {

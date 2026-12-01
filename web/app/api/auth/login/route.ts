@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/staff-auth";
+import { consumeRateLimit, readJsonBody } from "@/lib/security";
 
 type Session = { access_token?: unknown; refresh_token?: unknown; user?: { id?: unknown } };
 type Profile = { id: string; full_name: string; role: string; active: boolean };
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Enter your email and password." }, { status: 400 }); }
+  const parsed = await readJsonBody(request, 4_096);
+  if (!parsed.ok) return NextResponse.json({ error: "Enter your email and password." }, { status: 400 });
+  const body = parsed.value;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Enter your email and password." }, { status: 400 });
   const values = body as Record<string, unknown>;
   const email = typeof values.email === "string" ? values.email.trim().toLowerCase() : "";
@@ -14,6 +16,9 @@ export async function POST(request: Request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 1 || password.length > 256) {
     return NextResponse.json({ error: "Check your email and password." }, { status: 400 });
   }
+  const rateLimit = await consumeRateLimit(request.headers, "login", 20, 600);
+  if (rateLimit === "limited") return NextResponse.json({ error: "Too many sign-in attempts. Please wait a few minutes and try again." }, { status: 429 });
+  if (rateLimit === "unavailable") return NextResponse.json({ error: "Staff sign-in is temporarily unavailable." }, { status: 503 });
   const config = supabaseConfig();
   if (!config) return NextResponse.json({ error: "Staff sign-in is temporarily unavailable." }, { status: 503 });
 
