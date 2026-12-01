@@ -666,6 +666,14 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   border: 4mm solid var(--nav-bg);
 }
 
+.dark .hero__background-image,
+.dark .service-card__image img,
+.dark .gallery-item img,
+.dark .gallery-lightbox__media img {
+  border: 3mm solid var(--nav-bg);
+}
+.dark .emergency-panel img { border: 0; }
+
 .site-sticky-header:not(.site-sticky-header--theme-only) .site-header {
   min-height: 0;
   padding: 10px clamp(16px, 4vw, 48px);
