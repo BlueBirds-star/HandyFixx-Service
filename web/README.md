@@ -17,6 +17,7 @@ Open `http://localhost:3000` in a browser.
 - Tailwind CSS 4
 - Light and dark themes that follow the device setting
 - Shared site header with a theme toggle
+- Public landing page with a separate `/request` form page, request tracking, and staff workspaces
 
 The Vercel project should use `web` as its Root Directory. Supabase wiring is pending the project choice in Phase 0.
 

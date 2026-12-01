@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HeroSlideshow } from "@/components/hero-slideshow";
-import { EnquiryForm } from "@/components/enquiry-form";
 import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { LocationMap } from "@/components/location-map";
 import { contact, businessFacts, emergencyCopy, faqs, homepageCopy, services } from "@/content/site";
@@ -20,7 +19,7 @@ export default function Home() {
           <h1 id="hero-title">Electrical and plumbing help, made easier.</h1>
           <p className="hero__copy">{homepageCopy.description}</p>
           <div className="hero__actions">
-            <a className="button button--primary" href="#enquire">{homepageCopy.primaryAction}</a>
+            <Link className="button button--primary" href="/request">{homepageCopy.primaryAction}</Link>
             <a className="button button--quiet" href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp us</a>
           </div>
           <p className="hero__note">{homepageCopy.arrivalNote}</p>
@@ -39,7 +38,7 @@ export default function Home() {
         <div className="service-grid">
           {services.map((service) => <article className="service-card" key={service.name}>
             <div className="service-card__image"><Image src={service.image} alt={service.alt} fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
-            <div className="service-card__body"><h3>{service.name}</h3><p>{service.description}</p><a href="#enquire">Request a visit <span aria-hidden="true">→</span></a></div>
+            <div className="service-card__body"><h3>{service.name}</h3><p>{service.description}</p><Link href="/request">Request a visit <span aria-hidden="true">→</span></Link></div>
           </article>)}
         </div>
       </section>
@@ -64,11 +63,6 @@ export default function Home() {
         <div className="section-wrap faq-layout"><div className="section-heading"><p className="eyebrow">Good to know</p><h2>Questions, answered.</h2><p>Still need help? Call or message us and tell us what is happening.</p><a className="text-link" href={contact.whatsappHref} target="_blank" rel="noreferrer">Message on WhatsApp →</a></div>
           <div className="faq-list">{faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div>
         </div>
-      </section>
-
-      <section className="enquire section-wrap" id="enquire">
-        <div className="enquire__intro"><p className="eyebrow">Take the next step</p><h2>Tell us what needs fixing.</h2><p>{homepageCopy.pricingNote} Share a few details and HandyFix will follow up about your visit.</p><p className="enquire__contact">Prefer to talk? <a href={contact.whatsappHref} target="_blank" rel="noreferrer">Message on WhatsApp</a> or call {" "}<a href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>{contact.whatsappNumber}</a>.</p><small>For emergencies, call {contact.emergencyNumber}. Calls only, {contact.emergencyHours}.</small></div>
-        <EnquiryForm />
       </section>
 
       <footer className="site-footer"><div className="section-wrap site-footer__inner"><Link className="footer-brand" href="/" aria-label="HandyFix Services home"><Image src="/images/brand/handyfix-logo-full.webp" alt="HandyFix Services" width={600} height={400} /></Link><p>{homepageCopy.footer}</p><div className="footer-links"><a href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>Business: {contact.whatsappNumber}</a><a href={contact.emergencyHref}>Emergency (calls only): {contact.emergencyNumber}</a><Link href="/login">Staff sign in</Link></div><small>{homepageCopy.imageDisclosure}</small></div></footer>
