@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { HeroSlideshow } from "@/components/hero-slideshow";
-import { contact, businessFacts, emergencyCopy, faqs, homepageCopy, serviceImages, services } from "@/content/site";
+import { EnquiryForm } from "@/components/enquiry-form";
+import { GalleryLightbox } from "@/components/gallery-lightbox";
+import { contact, businessFacts, emergencyCopy, faqs, homepageCopy, services } from "@/content/site";
 
 export default function Home() {
   return (
@@ -52,9 +54,7 @@ export default function Home() {
 
       <section className="section section-wrap gallery-section">
         <div className="section-heading"><p className="eyebrow">A look at the work</p><h2>Care for the details</h2><p className="disclosure">{homepageCopy.imageDisclosure}</p></div>
-        <div className="gallery-grid">{serviceImages.map((image, index) => <figure className={`gallery-item gallery-item--${index + 1}`} key={image.file}>
-          <Image src={`/images/tile/${image.file}`} alt={image.alt} fill sizes="(max-width: 700px) 50vw, 25vw" />
-        </figure>)}</div>
+        <GalleryLightbox />
       </section>
 
       <section className="faq-section">
@@ -64,8 +64,8 @@ export default function Home() {
       </section>
 
       <section className="enquire section-wrap" id="enquire">
-        <div><p className="eyebrow">Take the next step</p><h2>Tell us what needs fixing.</h2><p>{homepageCopy.pricingNote} Request a visit and we’ll follow up to understand the job.</p></div>
-        <div className="enquire__actions"><a className="button button--primary" href={contact.whatsappHref} target="_blank" rel="noreferrer">Start on WhatsApp</a><a className="button button--quiet" href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>Call {contact.whatsappNumber}</a><small>For emergencies, call {contact.emergencyNumber}. Calls only, {contact.emergencyHours}.</small></div>
+        <div className="enquire__intro"><p className="eyebrow">Take the next step</p><h2>Tell us what needs fixing.</h2><p>{homepageCopy.pricingNote} Share a few details and HandyFix will follow up about your visit.</p><p className="enquire__contact">Prefer to talk? <a href={contact.whatsappHref} target="_blank" rel="noreferrer">Message on WhatsApp</a> or call {" "}<a href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>{contact.whatsappNumber}</a>.</p><small>For emergencies, call {contact.emergencyNumber}. Calls only, {contact.emergencyHours}.</small></div>
+        <EnquiryForm />
       </section>
 
       <footer className="site-footer"><div className="section-wrap site-footer__inner"><a className="footer-brand" href="/" aria-label="HandyFix Services home"><Image src="/images/brand/handyfix-logo-full.webp" alt="HandyFix Services" width={600} height={400} /></a><p>{homepageCopy.footer}</p><div className="footer-links"><a href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>Business: {contact.whatsappNumber}</a><a href={contact.emergencyHref}>Emergency (calls only): {contact.emergencyNumber}</a></div><small>{homepageCopy.imageDisclosure}</small></div></footer>

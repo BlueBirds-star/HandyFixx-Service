@@ -1,0 +1,74 @@
+import { NextResponse } from "next/server";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phonePattern = /^[+0-9() .-]+$/;
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Please check the form and try again." }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Please check the form and try again." }, { status: 400 });
+  }
+
+  const values = body as Record<string, unknown>;
+  const fullName = typeof values.fullName === "string" ? values.fullName.trim() : "";
+  const email = typeof values.email === "string" ? values.email.trim() : "";
+  const address = typeof values.address === "string" ? values.address.trim() : "";
+  const phone = typeof values.phone === "string" ? values.phone.trim() : "";
+  const service = values.service;
+  const isEmergency = values.isEmergency === true;
+
+  if (
+    fullName.length < 1 || fullName.length > 120 ||
+    email.length > 254 || !emailPattern.test(email) ||
+    address.length < 1 || address.length > 500 ||
+    phone.length < 7 || phone.length > 30 || !phonePattern.test(phone) ||
+    (service !== "Plumbing" && service !== "Electrical")
+  ) {
+    return NextResponse.json({ error: "Please check each field and try again." }, { status: 400 });
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !anonKey) {
+    return NextResponse.json({ error: "Requests are temporarily unavailable. Please call or message HandyFix." }, { status: 503 });
+  }
+
+  try {
+    const response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/submit_enquiry`, {
+      method: "POST",
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        p_full_name: fullName,
+        p_email: email,
+        p_address: address,
+        p_phone: phone,
+        p_service: service,
+        p_is_emergency: isEmergency,
+      }),
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return NextResponse.json({ error: "We couldn’t send your request just now. Please try again or contact HandyFix." }, { status: 502 });
+    }
+
+    const code: unknown = await response.json();
+    if (typeof code !== "string" || !/^HF-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{7}$/.test(code)) {
+      return NextResponse.json({ error: "We couldn’t confirm your request. Please try again or contact HandyFix." }, { status: 502 });
+    }
+
+    return NextResponse.json({ code }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "We couldn’t send your request just now. Please try again or contact HandyFix." }, { status: 502 });
+  }
+}
