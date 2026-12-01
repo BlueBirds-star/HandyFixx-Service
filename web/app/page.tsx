@@ -49,8 +49,8 @@ export default function Home() {
       </section>
 
       <section className="service-area section-wrap">
-        <div><p className="eyebrow">Our home base</p><h2>Based in Oregbeni, Benin City.</h2><a className="location-map-link" href="https://www.google.com/maps/search/?api=1&query=Oregbeni%2C%20Benin%20City%2C%20Nigeria" target="_blank" rel="noreferrer"><span aria-hidden="true">⌖</span> View Oregbeni on Google Maps <span aria-hidden="true">↗</span></a></div>
-        <div className="service-area__detail"><p>HandyFix arranges visits across Benin City and nearby areas. The map link shows the Oregbeni area, not a confirmed shop address.</p><p>Routine work is available Monday to Saturday. On Sundays, we take emergency call-outs only. Within Benin City, arrival is typically about 30 minutes, depending on the situation. Job duration depends on the nature of the work.</p></div>
+        <div><p className="eyebrow">Our home base</p><h2>Based in Oregbeni, Benin City.</h2><a className="location-map-link" href="https://www.google.com/maps/search/?api=1&query=Oregbeni%2C%20Benin%20City%2C%20Nigeria" target="_blank" rel="noreferrer"><span aria-hidden="true">⌖</span> Explore the Oregbeni area <span aria-hidden="true">↗</span></a></div>
+        <div className="service-area__detail"><p>HandyFix serves Benin City and nearby areas. Share your address in the request form so the team can confirm your visit.</p><p>Routine work is available Monday to Saturday. On Sundays, we take emergency call-outs only. Within Benin City, arrival is typically about 30 minutes, depending on the situation. Job duration depends on the nature of the work.</p></div>
       </section>
 
       <section className="section section-wrap gallery-section">
