@@ -660,6 +660,12 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-sticky-header--theme-only .theme-toggle { min-height: 36px; padding-inline: 8px; gap: 5px; font-size: 12px; }
 }
 
+:root:not(.dark) .service-card,
+:root:not(.dark) .admin-section-card,
+:root:not(.dark) .feature-card {
+  border: 1.5mm solid var(--nav-bg);
+}
+
 .dark .service-card,
 .dark .admin-section-card,
 .dark .feature-card {
