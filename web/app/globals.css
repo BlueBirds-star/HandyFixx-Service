@@ -101,6 +101,8 @@ a {
   z-index: 2;
 }
 
+.site-sticky-header { position: sticky; top: 0; z-index: 50; width: 100%; display: flex; flex-direction: column; gap: 0; background: var(--background); }
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -161,7 +163,7 @@ a {
 .header-staff-link { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--accent); border-radius: 5px; background: var(--accent); color: var(--accent-contrast); font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
 .header-staff-link svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .header-staff-link:hover { filter: brightness(.94); }
-.header-whatsapp:focus-visible, .button:focus-visible, .faq-list summary:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
+.header-whatsapp:focus-visible, .header-staff-link:focus-visible, .button:focus-visible, .faq-list summary:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
 
 .section-wrap { width: min(100% - 48px, 1160px); margin-inline: auto; }
 .emergency-strip { min-height: 46px; padding: 8px 24px; display: flex; align-items: center; justify-content: center; gap: 16px; background: #fff1f2; color: #7f1d1d; font-size: 13px; text-align: center; }

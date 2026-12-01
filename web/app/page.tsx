@@ -4,17 +4,12 @@ import { HeroSlideshow } from "@/components/hero-slideshow";
 import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { LocationMap } from "@/components/location-map";
 import { IntroVideoGate } from "@/components/intro-video-gate";
-import { contact, businessFacts, emergencyCopy, faqs, homepageCopy, services } from "@/content/site";
+import { contact, businessFacts, faqs, homepageCopy, services } from "@/content/site";
 
 export default function Home() {
   return (
     <IntroVideoGate>
     <main className="home-page">
-      <div className="emergency-strip">
-        <p><strong>Need urgent help?</strong> Call-only emergency line · {emergencyCopy.hours}</p>
-        <a href={contact.emergencyHref}>Call {contact.emergencyNumber}</a>
-      </div>
-
       <section className="hero section-wrap" aria-labelledby="hero-title">
         <div className="hero__content">
           <p className="eyebrow">{homepageCopy.eyebrow}</p>
