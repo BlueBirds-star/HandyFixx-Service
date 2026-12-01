@@ -70,6 +70,7 @@ export function IntroVideoGate({ children }: { children: ReactNode }) {
             aria-label="HandyFix Services introduction video"
           />
           <div className="intro-gate__shade" aria-hidden="true" />
+          <p className="intro-gate__landscape-hint">Turn your phone sideways for the best view.</p>
           <div className="intro-gate__controls">
             {playbackError && <p className="intro-gate__error" role="status">The video could not be played. You can continue to the website.</p>}
             {needsPlaybackGesture && !playbackError && <button className="intro-gate__button" type="button" onClick={playWithSound}>Play intro with sound</button>}
