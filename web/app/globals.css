@@ -122,6 +122,15 @@ a {
   object-fit: contain;
 }
 
+.brand__full-logo {
+  width: 150px;
+  height: 100px;
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  background: #ffffff;
+}
+
 .brand__name {
   font-family: var(--font-jakarta), sans-serif;
   font-size: 16px;
@@ -464,6 +473,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 
 @media (max-width: 560px) {
   .site-header { min-height: 0; padding-block: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .brand__full-logo, .site-sticky-header--theme-only .staff-header-brand .brand__full-logo { width: 132px; height: 88px; }
   .header-actions { width: 100%; justify-content: space-between; gap: 8px; }
   .header-whatsapp, .header-staff-link { min-width: 0; flex: 1 1 0; justify-content: center; }
   .theme-toggle { flex: 0 0 40px; }
@@ -472,6 +482,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 
 @media (max-width: 380px) {
   .site-header { padding-inline: 10px; }
+  .brand__full-logo, .site-sticky-header--theme-only .staff-header-brand .brand__full-logo { width: 120px; height: 80px; }
   .header-actions { gap: 6px; }
   .header-whatsapp, .header-staff-link { min-height: 36px; padding-inline: 7px; font-size: 11px; }
   .header-quick-link { width: 36px; min-height: 36px; }

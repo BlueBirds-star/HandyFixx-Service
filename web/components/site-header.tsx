@@ -35,16 +35,14 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
         {themeOnly ? (
           <>
             <div className="staff-header-brand">
-              <Image className="brand__mark" src="/images/brand/handyfix-house-mark.png" alt="HandyFix Services logo" width={512} height={512} />
-              <span className="brand__name">HandyFix Services</span>
+              <Image className="brand__full-logo" src="/images/brand/handyfix-logo-full.webp" alt="HandyFix Service — Powering Your Home, Keeping You Comfortable; electrical and plumbing services" width={600} height={400} priority />
             </div>
             <nav className="header-actions" aria-label="Appearance settings"><ThemeToggle /></nav>
           </>
         ) : (
           <>
         <Link className="brand" href="/" aria-label="HandyFix Services home">
-          <Image className="brand__mark" src="/images/brand/handyfix-house-mark.png" alt="" width={512} height={512} />
-          <span className="brand__name">HandyFix Services</span>
+          <Image className="brand__full-logo" src="/images/brand/handyfix-logo-full.webp" alt="" width={600} height={400} priority />
         </Link>
         <nav className="header-actions" aria-label="Quick links">
           <a className="header-whatsapp" href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a>
