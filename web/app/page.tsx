@@ -9,7 +9,7 @@ import { contact, businessFacts, emergencyCopy, faqs, homepageCopy, services } f
 export default function Home() {
   return (
     <IntroVideoGate>
-    <main>
+    <main className="home-page">
       <div className="emergency-strip">
         <p><strong>Need urgent help?</strong> Call-only emergency line · {emergencyCopy.hours}</p>
         <a href={contact.emergencyHref}>Call {contact.emergencyNumber}</a>
