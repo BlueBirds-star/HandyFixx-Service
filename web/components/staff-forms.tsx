@@ -1,10 +1,11 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CustomerSmsStatus } from "@/lib/customer-sms";
 
-function PasswordField({ name, autoComplete, minLength, maxLength }: { name: string; autoComplete: string; minLength?: number; maxLength?: number }) {
+export function PasswordField({ name, autoComplete, minLength, maxLength }: { name: string; autoComplete: string; minLength?: number; maxLength?: number }) {
   const [visible, setVisible] = useState(false);
 
   return <span className="password-field">
@@ -37,6 +38,7 @@ export function LoginForm() {
     <label>Password<PasswordField name="password" autoComplete="current-password" maxLength={256} /></label>
     {error && <p className="staff-error" role="alert">{error}</p>}
     <button className="button button--primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+    <Link className="staff-recovery-link" href="/forgot-password">Forgot password?</Link>
   </form>;
 }
 
