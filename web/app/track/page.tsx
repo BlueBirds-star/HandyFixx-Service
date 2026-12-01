@@ -20,7 +20,7 @@ function TrackingLookupForm() {
           <button className="button button--primary" type="submit">Check status</button>
         </div>
       </form>
-      <p className="tracking-help">The tracking page only shows your request status and updates. It never displays your contact details.</p>
+      <p className="tracking-help">After your technician accepts, this page shows their name and phone number until the job is complete. Your own contact details stay private.</p>
     </section>
   );
 }

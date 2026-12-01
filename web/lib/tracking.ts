@@ -10,7 +10,8 @@ export type TrackingEnquiry = {
   service: "Plumbing" | "Electrical";
   is_emergency: boolean;
   created_at: string;
-  technician_first_name: string | null;
+  technician_name: string | null;
+  technician_phone: string | null;
   updates: TrackingUpdate[];
 };
 
@@ -35,7 +36,8 @@ function parseEnquiry(value: unknown): TrackingEnquiry | null {
     (record.service !== "Plumbing" && record.service !== "Electrical") ||
     typeof record.is_emergency !== "boolean" ||
     !isTimestamp(record.created_at) ||
-    !(record.technician_first_name === null || typeof record.technician_first_name === "string") ||
+    !(record.technician_name === undefined || record.technician_name === null || typeof record.technician_name === "string") ||
+    !(record.technician_phone === undefined || record.technician_phone === null || typeof record.technician_phone === "string") ||
     !Array.isArray(record.updates)
   ) return null;
 
@@ -57,7 +59,8 @@ function parseEnquiry(value: unknown): TrackingEnquiry | null {
     service: record.service,
     is_emergency: record.is_emergency,
     created_at: record.created_at,
-    technician_first_name: record.technician_first_name,
+    technician_name: typeof record.technician_name === "string" ? record.technician_name : null,
+    technician_phone: typeof record.technician_phone === "string" ? record.technician_phone : null,
     updates,
   };
 }

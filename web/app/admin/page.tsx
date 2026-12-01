@@ -17,7 +17,7 @@ async function AdminContent() {
 
   const headers = { apikey: config.anonKey, Authorization: `Bearer ${staff.accessToken}` };
   const enquiryQuery = new URLSearchParams({ select: "id,code,full_name,email,phone,address,service,job_description,is_emergency,status,assigned_to,created_at", status: "not.eq.deleted", order: "is_emergency.desc,created_at.desc", limit: "100" });
-  const technicianQuery = new URLSearchParams({ select: "id,full_name,skill,active", role: "eq.technician", active: "eq.true", order: "full_name.asc" });
+  const technicianQuery = new URLSearchParams({ select: "id,full_name,phone,skill,active", role: "eq.technician", active: "eq.true", order: "full_name.asc" });
   const [enquiriesResponse, teamResponse] = await Promise.all([
     fetch(`${config.url}/rest/v1/enquiries?${enquiryQuery}`, { headers, cache: "no-store" }),
     fetch(`${config.url}/rest/v1/profiles?${technicianQuery}`, { headers, cache: "no-store" }),

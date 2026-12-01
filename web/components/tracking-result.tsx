@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { lookupEnquiry } from "@/lib/tracking";
+import { TrackingLiveRefresh } from "@/components/tracking-live-refresh";
 
 const statusLabels: Record<string, string> = {
   new: "Request received",
@@ -48,8 +49,11 @@ export async function TrackingResult({ code }: { code: string }) {
   }
 
   const { enquiry } = result;
+  const hasTechnicianContact = Boolean(enquiry.technician_name && enquiry.technician_phone);
+  const technicianPhoneHref = enquiry.technician_phone?.replace(/[^+\d]/g, "");
   return (
     <div className="tracking-stack">
+      <TrackingLiveRefresh />
       <section className="tracking-card">
         <p className="eyebrow">Request tracking</p>
         <div className="tracking-card__title-row">
@@ -61,8 +65,12 @@ export async function TrackingResult({ code }: { code: string }) {
         <dl className="tracking-details">
           <div><dt>Service</dt><dd>{enquiry.service}</dd></div>
           <div><dt>Submitted</dt><dd>{formatDate(enquiry.created_at)}</dd></div>
-          {enquiry.technician_first_name && <div><dt>Technician</dt><dd>{enquiry.technician_first_name}</dd></div>}
         </dl>
+        {hasTechnicianContact && technicianPhoneHref && <section className="tracking-technician-contact" aria-label="Technician contact">
+          <h2>Technician contact</h2>
+          <p>{enquiry.technician_name}</p>
+          <a href={`tel:${technicianPhoneHref}`}>{enquiry.technician_phone}</a>
+        </section>}
       </section>
 
       <section className="tracking-card" aria-labelledby="tracking-updates-title">

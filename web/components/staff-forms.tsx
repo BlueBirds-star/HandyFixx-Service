@@ -41,11 +41,11 @@ export function LoginForm() {
 }
 
 export type StaffJob = { id: string; code: string; full_name: string; email?: string; phone: string; address: string; service: string; job_description: string; is_emergency: boolean; status: string; assigned_to: string | null; created_at: string; updates: { status: string; message: string; created_at: string }[] };
-export type StaffTechnician = { id: string; full_name: string; skill: string; active: boolean };
+export type StaffTechnician = { id: string; full_name: string; phone: string; skill: string; active: boolean };
 export type AdminView = "add-technician" | "client-requests" | "assigned-requests";
 
-async function sendStaffAction(path: string, body: Record<string, string>): Promise<{ smsStatus?: CustomerSmsStatus }> {
-  const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function sendStaffAction(path: string, body: Record<string, string>, method = "POST"): Promise<{ smsStatus?: CustomerSmsStatus }> {
+  const response = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const result = (await response.json()) as { error?: string; smsStatus?: CustomerSmsStatus };
   if (!response.ok) throw new Error(result.error ?? "The update could not be saved.");
   return result;
@@ -90,9 +90,19 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     const form = event.currentTarget;
     const values = new FormData(form);
     try {
-      await sendStaffAction("/api/staff/team", { fullName: String(values.get("fullName") ?? ""), email: String(values.get("email") ?? ""), address: String(values.get("address") ?? ""), password: String(values.get("password") ?? ""), skill: String(values.get("skill") ?? "") });
+      await sendStaffAction("/api/staff/team", { fullName: String(values.get("fullName") ?? ""), email: String(values.get("email") ?? ""), address: String(values.get("address") ?? ""), phone: String(values.get("phone") ?? ""), password: String(values.get("password") ?? ""), skill: String(values.get("skill") ?? "") });
       form.reset(); setMessage("Technician account created."); router.refresh();
     } catch (issue) { setError(issue instanceof Error ? issue.message : "The account could not be created."); }
+    finally { setBusy(""); }
+  }
+
+  async function saveTechnicianPhone(event: FormEvent<HTMLFormElement>, technicianId: string) {
+    event.preventDefault(); setBusy(`phone-${technicianId}`); setError(""); setMessage("");
+    const phone = String(new FormData(event.currentTarget).get("phone") ?? "");
+    try {
+      await sendStaffAction("/api/staff/team", { technicianId, phone }, "PUT");
+      setMessage("Technician phone number saved for customer contact."); router.refresh();
+    } catch (issue) { setError(issue instanceof Error ? issue.message : "The phone number could not be saved."); }
     finally { setBusy(""); }
   }
 
@@ -126,12 +136,13 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   return <>
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
     {role === "admin" && adminView === "add-technician" && <section className="staff-panel" aria-labelledby="staff-team-heading">
-      <div className="staff-panel__heading"><div><p className="eyebrow">Staff</p><h2 id="staff-team-heading">Add technician</h2></div><p>Create a staff account and choose the services they handle.</p></div>
-      <div className="staff-roster"><h3>Active technicians</h3>{technicians.length ? <ul>{technicians.map((tech) => <li key={tech.id}><strong>{tech.full_name}</strong><span>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</span></li>)}</ul> : <p className="staff-muted">No active technicians yet.</p>}</div>
+      <div className="staff-panel__heading"><div><p className="eyebrow">Staff</p><h2 id="staff-team-heading">Add technician</h2></div><p>Create a staff account and save each technician’s phone number for customer contact.</p></div>
+      <div className="staff-roster"><h3>Active technicians</h3>{technicians.length ? <ul>{technicians.map((tech) => <li key={tech.id}><strong>{tech.full_name}</strong><span>{tech.skill === "both" ? "Plumbing and electrical" : tech.skill === "plumbing" ? "Plumbing" : "Electrical"}</span><form className="staff-form staff-technician-phone" onSubmit={(event) => void saveTechnicianPhone(event, tech.id)}><label>Phone number<input name="phone" type="tel" required minLength={7} maxLength={30} pattern="[+0-9() .-]{7,30}" title="Use 7 to 30 digits, spaces, or common phone punctuation." defaultValue={tech.phone} autoComplete="tel" /></label><button className="button button--quiet" disabled={busy === `phone-${tech.id}`}>{busy === `phone-${tech.id}` ? "Saving…" : "Save phone"}</button></form></li>)}</ul> : <p className="staff-muted">No active technicians yet.</p>}</div>
       <form className="staff-form staff-form--grid" onSubmit={addTechnician}>
         <label>Full name<input name="fullName" required maxLength={120} autoComplete="name" /></label>
         <label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
         <label>Address<input name="address" required maxLength={500} autoComplete="street-address" /></label>
+        <label>Phone number<input name="phone" type="tel" required minLength={7} maxLength={30} pattern="[+0-9() .-]{7,30}" title="Use 7 to 30 digits, spaces, or common phone punctuation." autoComplete="tel" /></label>
         <label>Initial password<PasswordField name="password" autoComplete="new-password" minLength={10} maxLength={128} /></label>
         <label>Service skill<select name="skill" required defaultValue="plumbing"><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="both">Both services</option></select></label>
         <button className="button button--primary" disabled={busy === "team"}>{busy === "team" ? "Creating…" : "Create account"}</button>
