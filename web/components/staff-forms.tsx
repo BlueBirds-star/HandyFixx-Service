@@ -41,8 +41,8 @@ async function sendStaffAction(path: string, body: Record<string, string>) {
 export function StaffActions({ role, jobs, technicians, adminView }: { role: "admin" | "technician"; jobs: StaffJob[]; technicians: StaffTechnician[]; adminView?: AdminView }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");  const [statusFilter, setStatusFilter] = useState("all");
-  const visibleJobs = jobs.filter((job) => adminView === "client-requests" ? job.status === "new" : adminView === "assigned-requests" ? job.status !== "new" : true);
+  const [busy, setBusy] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const router = useRouter();
 
   async function act(key: string, body: Record<string, string>) {
