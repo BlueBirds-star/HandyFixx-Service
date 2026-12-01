@@ -27,5 +27,5 @@ async function TechnicianContent() {
 }
 
 export default function TechnicianPage() {
-  return <><SiteHeader /><Suspense fallback={<main className="staff-page"><p>Loading technician workspace…</p></main>}><TechnicianContent /></Suspense></>;
+  return <><SiteHeader variant="theme-only" /><Suspense fallback={<main className="staff-page"><p>Loading technician workspace…</p></main>}><TechnicianContent /></Suspense></>;
 }
