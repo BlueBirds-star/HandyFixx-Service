@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HeroSlideshow } from "@/components/hero-slideshow";
 import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { LocationMap } from "@/components/location-map";
 import { IntroVideoGate } from "@/components/intro-video-gate";
@@ -14,8 +13,19 @@ export default function Home() {
     <SiteHeader />
     <IntroVideoGate afterIntro={<BotpressEmbed />}>
     <main className="home-page">
-      <section className="hero section-wrap" aria-labelledby="hero-title">
-        <div className="hero__content">
+      <section className="hero hero--background relative flex min-h-[80vh] items-center justify-center overflow-hidden isolate" aria-labelledby="hero-title">
+        <div className="hero__background absolute inset-0 -z-10" aria-hidden="true">
+          <Image
+            src="/images/hero-bg.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center hero__background-image"
+          />
+        </div>
+        <div className="hero__overlay absolute inset-0 z-0 bg-black/55" aria-hidden="true" />
+        <div className="hero__content relative z-10">
           <p className="eyebrow">{homepageCopy.eyebrow}</p>
           <h1 id="hero-title">Electrical and plumbing help, made easier.</h1>
           <p className="hero__copy">{homepageCopy.description}</p>
@@ -25,7 +35,6 @@ export default function Home() {
           </div>
           <p className="hero__note">{homepageCopy.arrivalNote}</p>
         </div>
-        <HeroSlideshow />
       </section>
 
       <section className="trust-row section-wrap" aria-label="Service details">
