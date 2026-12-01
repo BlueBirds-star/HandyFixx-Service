@@ -69,7 +69,7 @@ export default function Home() {
         <EnquiryForm />
       </section>
 
-      <footer className="site-footer"><div className="section-wrap site-footer__inner"><Link className="footer-brand" href="/" aria-label="HandyFix Services home"><Image src="/images/brand/handyfix-logo-full.webp" alt="HandyFix Services" width={600} height={400} /></Link><p>{homepageCopy.footer}</p><div className="footer-links"><a href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>Business: {contact.whatsappNumber}</a><a href={contact.emergencyHref}>Emergency (calls only): {contact.emergencyNumber}</a></div><small>{homepageCopy.imageDisclosure}</small></div></footer>
+      <footer className="site-footer"><div className="section-wrap site-footer__inner"><Link className="footer-brand" href="/" aria-label="HandyFix Services home"><Image src="/images/brand/handyfix-logo-full.webp" alt="HandyFix Services" width={600} height={400} /></Link><p>{homepageCopy.footer}</p><div className="footer-links"><a href={`tel:${contact.whatsappNumber.replaceAll(" ", "")}`}>Business: {contact.whatsappNumber}</a><a href={contact.emergencyHref}>Emergency (calls only): {contact.emergencyNumber}</a><Link href="/login">Staff sign in</Link></div><small>{homepageCopy.imageDisclosure}</small></div></footer>
     </main>
   );
 }

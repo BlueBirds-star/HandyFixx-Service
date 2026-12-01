@@ -1,0 +1,60 @@
+import { NextResponse } from "next/server";
+import { getStaffContext, supabaseConfig } from "@/lib/staff-auth";
+
+type Values = Record<string, unknown>;
+const isId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
+
+async function dbRequest(url: string, token: string, key: string, init: RequestInit) {
+  return fetch(url, { ...init, headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "return=representation", ...init.headers }, cache: "no-store" });
+}
+
+export async function POST(request: Request) {
+  const staff = await getStaffContext();
+  if (!staff) return NextResponse.json({ error: "Your session has ended. Please sign in again." }, { status: 401 });
+  const config = supabaseConfig();
+  if (!config) return NextResponse.json({ error: "Staff updates are temporarily unavailable." }, { status: 503 });
+  let values: Values;
+  try { const body: unknown = await request.json(); if (!body || typeof body !== "object") throw new Error(); values = body as Values; }
+  catch { return NextResponse.json({ error: "Check the request update and try again." }, { status: 400 }); }
+  const action = values.action;
+  const enquiryId = values.enquiryId;
+  if (!isId(enquiryId)) return NextResponse.json({ error: "That request could not be found." }, { status: 400 });
+  const base = `${config.url}/rest/v1/enquiries`;
+  const headers = { apikey: config.anonKey, Authorization: `Bearer ${staff.accessToken}` };
+  const idQuery = new URLSearchParams({ select: "id,status,assigned_to,service", id: `eq.${enquiryId}`, limit: "1" });
+  const currentResponse = await fetch(`${base}?${idQuery}`, { headers, cache: "no-store" });
+  if (!currentResponse.ok) return NextResponse.json({ error: "Could not check the current request status." }, { status: 502 });
+  const currentRows = (await currentResponse.json()) as { id: string; status: string; assigned_to: string | null; service: string }[];
+  const current = currentRows[0];
+  if (!current) return NextResponse.json({ error: "That request could not be found." }, { status: 404 });
+
+  let patch: Record<string, unknown>;
+  if (staff.profile.role === "admin") {
+    if (action === "accept" && current.status === "new") patch = { status: "accepted" };
+    else if (action === "decline" && ["new", "accepted"].includes(current.status)) patch = { status: "declined" };
+    else if (action === "assign" && current.status === "accepted" && isId(values.technicianId)) {
+      const profileQuery = new URLSearchParams({ select: "id,skill,active,role", id: `eq.${values.technicianId}`, limit: "1" });
+      const profileResponse = await fetch(`${config.url}/rest/v1/profiles?${profileQuery}`, { headers, cache: "no-store" });
+      const profiles = profileResponse.ok ? (await profileResponse.json()) as { id: string; skill: string; active: boolean; role: string }[] : [];
+      const technician = profiles[0];
+      const requiredSkill = current.service.toLowerCase();
+      if (!technician || technician.role !== "technician" || !technician.active || ![requiredSkill, "both"].includes(technician.skill)) {
+        return NextResponse.json({ error: "Choose an active technician with the matching service skill." }, { status: 400 });
+      }
+      patch = { status: "assigned", assigned_to: technician.id };
+    } else return NextResponse.json({ error: "This request can no longer be changed that way." }, { status: 409 });
+  } else {
+    if (action !== "advance" || current.assigned_to !== staff.profile.id) return NextResponse.json({ error: "You can only update a job assigned to you." }, { status: 403 });
+    const nextByStatus: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "working", working: "done" };
+    if (values.nextStatus !== nextByStatus[current.status]) return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
+    patch = { status: nextByStatus[current.status] };
+  }
+
+  const patchQuery = new URLSearchParams({ id: `eq.${enquiryId}`, status: `eq.${current.status}` });
+  if (staff.profile.role === "technician") patchQuery.set("assigned_to", `eq.${staff.profile.id}`);
+  const response = await dbRequest(`${base}?${patchQuery}`, staff.accessToken, config.anonKey, { method: "PATCH", body: JSON.stringify(patch) });
+  if (!response.ok) return NextResponse.json({ error: "The update was blocked. Refresh the page and try again." }, { status: response.status === 401 ? 401 : 409 });
+  const rows = (await response.json()) as unknown[];
+  if (!rows.length) return NextResponse.json({ error: "The request changed. Refresh the page and try again." }, { status: 409 });
+  return NextResponse.json({ ok: true });
+}
