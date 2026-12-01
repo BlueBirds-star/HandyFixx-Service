@@ -558,6 +558,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 }
 
 @media (max-width: 560px) {
+  .site-sticky-header:not(.site-sticky-header--theme-only) .brand__name { font-size: clamp(20px, 6.5vw, 28px); font-weight: 900; letter-spacing: -.035em; }
   .site-sticky-header:not(.site-sticky-header--theme-only) .header-actions { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 7px; }
   .site-sticky-header:not(.site-sticky-header--theme-only) .header-whatsapp,
   .site-sticky-header:not(.site-sticky-header--theme-only) .header-staff-link,
