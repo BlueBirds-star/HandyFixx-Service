@@ -43,6 +43,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [deletedRequestIds, setDeletedRequestIds] = useState<Set<string>>(() => new Set());
   const router = useRouter();
 
   async function act(key: string, body: Record<string, string>) {
@@ -54,6 +55,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
         : body.action === "delete"
           ? "Request deleted and removed from the client request dashboard."
           : "Saved. The request timeline has been updated.");
+      if (body.action === "delete") setDeletedRequestIds((current) => new Set(current).add(key));
       router.refresh();
     }
     catch (issue) { setError(issue instanceof Error ? issue.message : "The update could not be saved."); }
@@ -84,11 +86,12 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     return <p className="staff-muted">{job.assigned_to ? `Assigned to ${technicians.find((tech) => tech.id === job.assigned_to)?.full_name ?? "a technician"}.` : "No further action needed."}</p>;
   }
 
+  const visibleJobs = jobs.filter((job) => !deletedRequestIds.has(job.id));
   const sectionJobs = role === "admin" && adminView === "client-requests"
-    ? jobs.filter((job) => job.status === "new")
+    ? visibleJobs.filter((job) => job.status === "new")
     : role === "admin" && adminView === "assigned-requests"
-      ? jobs.filter((job) => job.status !== "new" && job.status !== "deleted")
-      : jobs;
+      ? visibleJobs.filter((job) => job.status !== "new" && job.status !== "deleted")
+      : visibleJobs;
   const filteredJobs = sectionJobs.filter((job) => statusFilter === "all" || job.status === statusFilter);
   const statusOptions = role === "admin" && adminView === "client-requests"
     ? ["new"]
