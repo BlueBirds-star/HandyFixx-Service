@@ -4,6 +4,8 @@ The initial schema is in `migrations/20261130000000_initial_schema.sql`. It crea
 
 The additive migration `migrations/20261201000000_add_technician_address.sql` adds an address field to technician profiles for the admin's Add Technician form. Apply it to the existing project before using the updated form.
 
+The additive migration `migrations/20261202000000_add_request_deletion_updates.sql` adds a deleted request status and records the acceptance or deletion message in the customer's tracking timeline. Apply it before using Delete request in the admin dashboard. Requests are retained with a deleted status so their tracking code can show the final message; they are excluded from the admin request list.
+
 ## Before applying
 
 The project is intended to reuse the existing Supabase project `HandyFix` (`npcezxyyhgbycdekioix`). Its existing database objects have not been inspected from this workspace. **Review the target project's table list and migration history first.** The migration uses `create table if not exists`; if any of these tables already exist with different columns or policies, reconcile them before running it. Do not run this against another project by mistake.

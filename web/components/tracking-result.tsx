@@ -10,6 +10,7 @@ const statusLabels: Record<string, string> = {
   working: "Work in progress",
   done: "Completed",
   declined: "Unable to take this request",
+  deleted: "Request deleted",
 };
 
 function formatDate(value: string) {
@@ -55,6 +56,7 @@ export async function TrackingResult({ code }: { code: string }) {
           <span className="status-badge">{statusLabels[enquiry.status]}</span>
         </div>
         {enquiry.is_emergency && <p className="tracking-emergency">Emergency request</p>}
+        {enquiry.status === "deleted" && <p className="tracking-deleted">Your request is being deleted by HandyFix and will no longer be processed.</p>}
         <dl className="tracking-details">
           <div><dt>Service</dt><dd>{enquiry.service}</dd></div>
           <div><dt>Submitted</dt><dd>{formatDate(enquiry.created_at)}</dd></div>

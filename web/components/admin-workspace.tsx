@@ -5,7 +5,7 @@ import { StaffActions, type AdminView, type StaffJob, type StaffTechnician } fro
 
 const adminSections: { id: AdminView; title: string; description: string }[] = [
   { id: "add-technician", title: "Add Technician", description: "Create a technician account and update the team." },
-  { id: "client-requests", title: "Client Requests", description: "Review new requests and accept or decline them." },
+  { id: "client-requests", title: "Client Requests", description: "Review new requests and accept or delete them." },
   { id: "assigned-requests", title: "Assigned Requests", description: "Assign accepted requests and follow job progress." },
 ];
 
@@ -18,7 +18,7 @@ function SectionIcon({ id }: { id: AdminView }) {
 export function AdminWorkspace({ jobs, technicians }: { jobs: StaffJob[]; technicians: StaffTechnician[] }) {
   const [selected, setSelected] = useState<AdminView | null>(null);
   const newRequests = jobs.filter((job) => job.status === "new").length;
-  const assignedRequests = jobs.filter((job) => job.status !== "new").length;
+  const assignedRequests = jobs.filter((job) => job.status !== "new" && job.status !== "deleted").length;
 
   return <>
     <nav className="admin-section-grid" aria-label="Admin tools">
