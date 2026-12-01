@@ -684,6 +684,11 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 }
 :root:not(.dark) .emergency-panel img { border: 0; }
 
+:root:not(.dark) .bpFabWrapper {
+  border: 1.5mm solid #1a242b !important;
+  border-radius: 50% !important;
+}
+
 .dark .hero__background-image,
 .dark .service-card__image img,
 .dark .gallery-item img,
