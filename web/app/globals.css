@@ -107,7 +107,7 @@ a {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   text-decoration: none;
 }
 
@@ -134,8 +134,10 @@ a {
 .brand__name {
   font-family: var(--font-jakarta), sans-serif;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .theme-toggle {

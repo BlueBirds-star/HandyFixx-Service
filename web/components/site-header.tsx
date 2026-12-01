@@ -36,6 +36,7 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
           <>
             <div className="staff-header-brand">
               <Image className="brand__full-logo" src="/images/brand/handyfix-logo-full.webp" alt="HandyFix Service — Powering Your Home, Keeping You Comfortable; electrical and plumbing services" width={600} height={400} priority />
+              <span className="brand__name">HandyFix Service</span>
             </div>
             <nav className="header-actions" aria-label="Appearance settings"><ThemeToggle /></nav>
           </>
@@ -43,6 +44,7 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
           <>
         <Link className="brand" href="/" aria-label="HandyFix Services home">
           <Image className="brand__full-logo" src="/images/brand/handyfix-logo-full.webp" alt="" width={600} height={400} priority />
+          <span className="brand__name">HandyFix Service</span>
         </Link>
         <nav className="header-actions" aria-label="Quick links">
           <a className="header-whatsapp" href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a>
