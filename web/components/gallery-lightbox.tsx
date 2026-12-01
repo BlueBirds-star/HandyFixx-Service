@@ -1,13 +1,31 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent, type UIEvent } from "react";
 import { serviceImages } from "@/content/site";
 
 export function GalleryLightbox() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const gallery = useRef<HTMLDivElement>(null);
   const touchStart = useRef<number | null>(null);
   const [active, setActive] = useState<number | null>(null);
+
+  useEffect(() => {
+    const rail = gallery.current;
+    const middleCopy = rail?.querySelector<HTMLElement>('[data-gallery-copy="middle"]');
+    if (rail && middleCopy) rail.scrollLeft = middleCopy.offsetLeft;
+  }, []);
+
+  function loopGallery(event: UIEvent<HTMLDivElement>) {
+    const rail = event.currentTarget;
+    const copy = rail.querySelector<HTMLElement>(".gallery-loop-copy");
+    if (!copy) return;
+    const copyWidth = copy.offsetWidth;
+    if (!copyWidth) return;
+
+    while (rail.scrollLeft < copyWidth * 0.5) rail.scrollLeft += copyWidth;
+    while (rail.scrollLeft >= copyWidth * 1.5) rail.scrollLeft -= copyWidth;
+  }
 
   function open(index: number) {
     setActive(index);
@@ -45,13 +63,15 @@ export function GalleryLightbox() {
 
   return (
     <>
-      <div className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service illustrations. Swipe or scroll horizontally to browse." tabIndex={0}>
-        {serviceImages.map((image, index) => (
-          <button className={`gallery-item gallery-item--${index + 1}`} key={image.file} type="button" onClick={() => open(index)} aria-label={`View image ${index + 1}: ${image.alt}`}>
-            <Image src={`/images/tile/${image.file}`} alt={image.alt} fill sizes="(max-width: 700px) 50vw, 25vw" />
-            <span className="gallery-item__hint" aria-hidden="true">View image</span>
-          </button>
-        ))}
+      <div ref={gallery} className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service illustrations. Swipe or scroll horizontally to browse." tabIndex={0} onScroll={loopGallery}>
+        {["before", "middle", "after"].map((copy) => <div className="gallery-loop-copy" data-gallery-copy={copy === "middle" ? "middle" : undefined} aria-hidden={copy !== "middle"} key={copy}>
+          {serviceImages.map((image, index) => (
+            <button className={`gallery-item gallery-item--${index + 1}`} key={image.file} type="button" tabIndex={copy === "middle" ? 0 : -1} onClick={() => open(index)} aria-label={`View image ${index + 1}: ${image.alt}`}>
+              <Image src={`/images/tile/${image.file}`} alt={image.alt} fill sizes="(max-width: 700px) 74vw, 280px" />
+              <span className="gallery-item__hint" aria-hidden="true">View image</span>
+            </button>
+          ))}
+        </div>)}
       </div>
 
       <dialog
