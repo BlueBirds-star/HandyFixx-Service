@@ -18,8 +18,20 @@ export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; 
     if (video) {
       video.muted = false;
       void video.play().then(
-        () => setNeedsPlaybackGesture(false),
-        () => setNeedsPlaybackGesture(true),
+        () => {
+          setIsMuted(false);
+          setNeedsPlaybackGesture(false);
+        },
+        async () => {
+          video.muted = true;
+          setIsMuted(true);
+          try {
+            await video.play();
+            setNeedsPlaybackGesture(false);
+          } catch {
+            setNeedsPlaybackGesture(true);
+          }
+        },
       );
     }
     const handleKeyDown = (event: KeyboardEvent) => {
