@@ -48,6 +48,20 @@ export function SiteHeader({ variant = "full" }: SiteHeaderProps) {
         </Link>
         <nav className="header-actions" aria-label="Quick links">
           <a className="header-whatsapp" href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a>
+          <Link className="header-quick-link" href="/request" aria-label="Request a visit" title="Request a visit">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path d="M7 3.75h7l4.25 4.5v10A2.75 2.75 0 0 1 15.5 21h-8A2.75 2.75 0 0 1 4.75 18.25v-11A3.5 3.5 0 0 1 8.25 3.75Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <path d="M14 4v5h4M12 12v6m-3-3h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Request a visit</span>
+          </Link>
+          <Link className="header-quick-link" href="/track" aria-label="Track your job progress" title="Track your job progress">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path d="M19 10.25c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <path d="M9.5 10.5 11.25 12l3.5-3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Track job progress</span>
+          </Link>
           <Link className="header-staff-link" href="/login">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
               <path d="M5.75 8V5.75a4.25 4.25 0 0 1 8.5 0V8m-9.5 0h10.5c.69 0 1.25.56 1.25 1.25v7.5c0 .69-.56 1.25-1.25 1.25H5c-.69 0-1.25-.56-1.25-1.25v-7.5C3.75 8.56 4.31 8 5 8Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

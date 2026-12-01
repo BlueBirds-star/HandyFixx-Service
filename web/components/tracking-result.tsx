@@ -67,7 +67,7 @@ export async function TrackingResult({ code }: { code: string }) {
 
       <section className="tracking-card" aria-labelledby="tracking-updates-title">
         <p className="eyebrow">Progress</p>
-        <h2 id="tracking-updates-title">Updates to your request</h2>
+        <h2 id="tracking-updates-title">Request history and progress</h2>
         {enquiry.updates.length > 0 ? (
           <ol className="tracking-timeline">
             {enquiry.updates.map((update, index) => (

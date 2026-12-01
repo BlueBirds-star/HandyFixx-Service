@@ -12,7 +12,7 @@ function TrackingLookupForm() {
     <section className="tracking-card tracking-card--lookup">
       <p className="eyebrow">Request tracking</p>
       <h1>Check your request</h1>
-      <p>Enter the tracking code from your request confirmation.</p>
+      <p>Enter the unique tracking code from your request confirmation to view its status and history.</p>
       <form className="tracking-lookup" action="/track" method="get">
         <label htmlFor="tracking-code">Tracking code</label>
         <div className="tracking-lookup__row">

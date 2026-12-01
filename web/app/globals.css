@@ -164,7 +164,11 @@ a {
 .header-staff-link { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--accent); border-radius: 5px; background: var(--accent); color: var(--accent-contrast); font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
 .header-staff-link svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .header-staff-link:hover { filter: brightness(.94); }
-.header-whatsapp:focus-visible, .header-staff-link:focus-visible, .button:focus-visible, .faq-list summary:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
+.header-quick-link { min-height: 40px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--foreground); font-size: 12px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.header-quick-link svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.header-quick-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.header-whatsapp:focus-visible, .header-quick-link:focus-visible, .header-staff-link:focus-visible, .button:focus-visible, .faq-list summary:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
+@media (max-width: 1100px) { .header-quick-link { width: 40px; padding: 0; border: 1px solid var(--border); border-radius: 5px; background: var(--card); }.header-quick-link span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); } }
 
 .section-wrap { width: min(100% - 48px, 1160px); margin-inline: auto; }
 .emergency-strip { min-height: 46px; margin: 0; padding: 8px 24px; display: flex; align-items: center; justify-content: center; gap: 16px; background: #7f1d1d; color: #fff; font-size: 13px; text-align: center; }
@@ -465,6 +469,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-header { padding-inline: 10px; }
   .header-actions { gap: 6px; }
   .header-whatsapp, .header-staff-link { min-height: 36px; padding-inline: 7px; font-size: 11px; }
+  .header-quick-link { width: 36px; min-height: 36px; }
   .header-staff-link { gap: 5px; }
   .header-staff-link svg { width: 15px; height: 15px; }
   .site-sticky-header-spacer { height: 148px; }
@@ -474,6 +479,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-header { padding-inline: 8px; }
   .header-actions { gap: 5px; }
   .header-whatsapp, .header-staff-link { padding-inline: 5px; font-size: 10px; }
+  .header-quick-link { width: 34px; min-height: 34px; }
   .header-staff-link { gap: 4px; }
 }.site-sticky-header--theme-only .site-header { min-height: 56px; padding: 8px clamp(20px, 5vw, 72px); display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); }
 .site-sticky-header--theme-only .staff-header-brand { min-width: 0; display: flex; align-items: center; gap: 10px; }
