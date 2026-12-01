@@ -133,7 +133,7 @@ a {
 
 .brand__name {
   font-family: var(--font-jakarta), sans-serif;
-  font-size: 16px;
+  font-size: clamp(24px, 2.8vw, 30px);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -247,7 +247,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 @media (max-width: 760px) {
   .location-map__marker { left: 70%; }.location-map__marker > span { right: 14px; left: auto; }
   .section-wrap { width: min(100% - 36px, 560px); }
-  .site-header { min-height: 68px; padding-inline: 18px; gap: 12px; }.brand { gap: 8px; }.brand__mark { width: 38px; height: 38px; }.brand__name { font-size: 14px; }.header-actions { gap: 7px; }.header-whatsapp { min-height: 38px; padding-inline: 10px; font-size: 12px; }.theme-toggle { width: 42px; padding-inline: 8px; font-size: 0; }.theme-toggle__icon { font-size: 18px; }
+  .site-header { min-height: 68px; padding-inline: 18px; gap: 12px; }.brand { gap: 8px; }.brand__mark { width: 38px; height: 38px; }.brand__name { font-size: clamp(20px, 3vw, 26px); }.header-actions { gap: 7px; }.header-whatsapp { min-height: 38px; padding-inline: 10px; font-size: 12px; }.theme-toggle { width: 42px; padding-inline: 8px; font-size: 0; }.theme-toggle__icon { font-size: 18px; }
   .emergency-strip { padding: 10px 15px; gap: 8px; font-size: 11px; }.emergency-strip a { font-size: 11px; }
   .hero { min-height: unset; padding-block: 54px 42px; grid-template-columns: 1fr; gap: 30px; }.hero h1 { font-size: clamp(42px, 12vw, 58px); }.hero__copy { font-size: 16px; }.hero__image { min-height: unset; aspect-ratio: 4 / 5; }.hero__image figcaption { left: 16px; right: 216px; bottom: 22px; font-size: 12px; }.hero__image figcaption small { font-size: 10px; }.hero__controls { right: 12px; bottom: 13px; gap: 6px; }.hero__controls > button { width: 31px; height: 31px; }.hero__dots { gap: 5px; }.hero__dots button { width: 7px; height: 7px; }
   .trust-row { grid-template-columns: 1fr; padding-block: 10px; }.trust-row > div { padding: 14px 0; }.trust-row > div:first-child { padding-left: 0; }.trust-row > div + div { border-left: 0; border-top: 1px solid var(--border); }
@@ -420,7 +420,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-header { min-height: 62px; padding-inline: 10px; gap: 6px; }
   .brand { min-width: 0; gap: 6px; }
   .brand__mark { width: 32px; height: 32px; }
-  .brand__name { font-size: clamp(11px, 3.8vw, 13px); white-space: nowrap; }
+  .brand__name { font-size: clamp(18px, 5vw, 23px); white-space: nowrap; }
   .header-actions { flex: 0 0 auto; gap: 5px; }
   .header-whatsapp { min-height: 36px; padding-inline: 8px; font-size: 11px; }
   .theme-toggle { width: 36px; min-height: 36px; padding-inline: 5px; }
@@ -441,7 +441,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 
 @media (max-width: 340px) {
   .site-header { padding-inline: 8px; }
-  .brand__name { font-size: 11px; }
+  .brand__name { font-size: clamp(17px, 5.5vw, 21px); }
   .header-whatsapp { padding-inline: 6px; }
   .staff-job__details { grid-template-columns: minmax(0, 1fr); }
   .staff-job__address { grid-column: auto; }
