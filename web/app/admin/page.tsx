@@ -32,7 +32,7 @@ async function AdminContent() {
   const updates = updatesResponse ? (await updatesResponse.json()) as ({ enquiry_id: string; status: string; message: string; created_at: string })[] : [];
   const jobs: StaffJob[] = enquiries.map((enquiry) => ({ ...enquiry, updates: updates.filter((update) => update.enquiry_id === enquiry.id).map(({ status, message, created_at }) => ({ status, message, created_at })) }));
 
-  return <main className="staff-page"><div className="staff-page__top"><Link className="tracking-home-link" href="/">HandyFix Services</Link><StaffLogout /></div><header className="staff-page__heading"><div><p className="eyebrow">Admin workspace</p><h1>Service requests</h1><p>Review new requests, accept work and assign it to an active technician.</p></div><span>{staff.profile.full_name}</span></header><StaffActions role="admin" jobs={jobs} technicians={technicians} /></main>;
+  return <main className="staff-page"><div className="staff-page__top"><Link className="tracking-home-link" href="/">← Back to HandyFix</Link><StaffLogout /></div><header className="staff-page__heading"><div><p className="eyebrow">Admin workspace</p><h1>Service requests</h1><p>Review new requests, accept work and assign it to an active technician.</p></div><span>{staff.profile.full_name}</span></header><StaffActions role="admin" jobs={jobs} technicians={technicians} /></main>;
 }
 
 export default function AdminPage() {
