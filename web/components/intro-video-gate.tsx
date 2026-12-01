@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function IntroVideoGate({ children }: { children: ReactNode }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isOpen, setIsOpen] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
+  const [needsPlaybackGesture, setNeedsPlaybackGesture] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
 
   useEffect(() => {
@@ -13,6 +14,14 @@ export function IntroVideoGate({ children }: { children: ReactNode }) {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const video = videoRef.current;
+    if (video) {
+      video.muted = false;
+      void video.play().then(
+        () => setNeedsPlaybackGesture(false),
+        () => setNeedsPlaybackGesture(true),
+      );
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsOpen(false);
     };
@@ -31,6 +40,17 @@ export function IntroVideoGate({ children }: { children: ReactNode }) {
     setIsMuted(video.muted);
   }
 
+  function playWithSound() {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = false;
+    setIsMuted(false);
+    void video.play().then(
+      () => setNeedsPlaybackGesture(false),
+      () => setNeedsPlaybackGesture(true),
+    );
+  }
+
   return (
     <>
       {children}
@@ -41,17 +61,18 @@ export function IntroVideoGate({ children }: { children: ReactNode }) {
             className="intro-gate__video"
             src="/videos/handyfix-intro.mp4"
             autoPlay
-            muted
             playsInline
             controls
             preload="auto"
             onEnded={() => setIsOpen(false)}
             onError={() => setPlaybackError(true)}
+            onPlaying={() => setNeedsPlaybackGesture(false)}
             aria-label="HandyFix Services introduction video"
           />
           <div className="intro-gate__shade" aria-hidden="true" />
           <div className="intro-gate__controls">
             {playbackError && <p className="intro-gate__error" role="status">The video could not be played. You can continue to the website.</p>}
+            {needsPlaybackGesture && !playbackError && <button className="intro-gate__button" type="button" onClick={playWithSound}>Play intro with sound</button>}
             <button className="intro-gate__button intro-gate__button--quiet" type="button" onClick={toggleMute}>
               {isMuted ? "Turn sound on" : "Mute sound"}
             </button>
