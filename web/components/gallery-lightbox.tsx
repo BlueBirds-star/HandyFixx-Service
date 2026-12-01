@@ -45,7 +45,7 @@ export function GalleryLightbox() {
 
   return (
     <>
-      <div className="gallery-grid" role="group" aria-label="HandyFix service illustrations">
+      <div className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service illustrations. Swipe or scroll horizontally to browse." tabIndex={0}>
         {serviceImages.map((image, index) => (
           <button className={`gallery-item gallery-item--${index + 1}`} key={image.file} type="button" onClick={() => open(index)} aria-label={`View image ${index + 1}: ${image.alt}`}>
             <Image src={`/images/tile/${image.file}`} alt={image.alt} fill sizes="(max-width: 700px) 50vw, 25vw" />
