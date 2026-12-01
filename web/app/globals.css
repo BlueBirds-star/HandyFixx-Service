@@ -84,7 +84,7 @@ a {
   flex-direction: column;
 }
 
-.intro-gate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: rgb(20 34 40 / 80%); color: #fff; }
+.intro-gate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: rgb(20 34 40 / 90%); color: #fff; }
 .intro-gate__video { position: relative; width: auto; height: auto; max-width: 90vw; max-height: 80dvh; object-fit: contain; background: transparent; }
 .intro-gate__shade { display: none; }
 .intro-gate__landscape-hint { display: none; }
