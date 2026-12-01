@@ -20,6 +20,7 @@ export default function Home() {
             alt=""
             fill
             priority
+            draggable={false}
             sizes="100vw"
             className="object-cover object-center hero__background-image"
           />
