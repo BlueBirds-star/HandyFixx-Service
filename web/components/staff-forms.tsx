@@ -4,6 +4,17 @@ import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CustomerSmsStatus } from "@/lib/customer-sms";
 
+function PasswordField({ name, autoComplete, minLength, maxLength }: { name: string; autoComplete: string; minLength?: number; maxLength?: number }) {
+  const [visible, setVisible] = useState(false);
+
+  return <span className="password-field">
+    <input name={name} type={visible ? "text" : "password"} required autoComplete={autoComplete} minLength={minLength} maxLength={maxLength} />
+    <button className="password-field__toggle" type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible((current) => !current)}>
+      {visible ? "Hide" : "Show"}
+    </button>
+  </span>;
+}
+
 export function LoginForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,7 +34,7 @@ export function LoginForm() {
 
   return <form className="staff-form" onSubmit={submit}>
     <label>Email address<input autoComplete="username" name="email" type="email" required maxLength={254} /></label>
-    <label>Password<input autoComplete="current-password" name="password" type="password" required maxLength={256} /></label>
+    <label>Password<PasswordField name="password" autoComplete="current-password" maxLength={256} /></label>
     {error && <p className="staff-error" role="alert">{error}</p>}
     <button className="button button--primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
   </form>;
@@ -121,7 +132,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
         <label>Full name<input name="fullName" required maxLength={120} autoComplete="name" /></label>
         <label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
         <label>Address<input name="address" required maxLength={500} autoComplete="street-address" /></label>
-        <label>Initial password<input name="password" type="password" required minLength={10} maxLength={128} autoComplete="new-password" /></label>
+        <label>Initial password<PasswordField name="password" autoComplete="new-password" minLength={10} maxLength={128} /></label>
         <label>Service skill<select name="skill" required defaultValue="plumbing"><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="both">Both services</option></select></label>
         <button className="button button--primary" disabled={busy === "team"}>{busy === "team" ? "Creating…" : "Create account"}</button>
       </form>
