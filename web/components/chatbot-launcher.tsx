@@ -14,8 +14,9 @@ declare global {
   }
 }
 
-const injectUrl = "https://cdn.botpress.cloud/webchat/v3.3/inject.js";
-const configUrl = process.env.NEXT_PUBLIC_BOTPRESS_CONFIG_SCRIPT_URL;
+const injectUrl = "https://cdn.botpress.cloud/webchat/v5.0/inject.js";
+const configUrl = process.env.NEXT_PUBLIC_BOTPRESS_CONFIG_SCRIPT_URL?.trim()
+  || "https://files.bpcontent.cloud/2026/11/25/01/20261125010026-Y8H1N0ZF.js";
 
 function isAllowedConfigUrl(value: string | undefined): value is string {
   if (!value) return false;
