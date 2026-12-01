@@ -46,37 +46,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Staff account setup is temporarily unavailable." }, { status: 503 });
   }
 }
-
-export async function PUT(request: Request) {
-  const staff = await getStaffContext();
-  if (!staff || staff.profile.role !== "admin") return NextResponse.json({ error: "Only an active administrator can update technician details." }, { status: 403 });
-  const config = supabaseConfig();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!config || !serviceKey) return NextResponse.json({ error: "Technician details are temporarily unavailable." }, { status: 503 });
-
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Enter a valid technician phone number." }, { status: 400 }); }
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Enter a valid technician phone number." }, { status: 400 });
-  const values = body as Record<string, unknown>;
-  const technicianId = typeof values.technicianId === "string" ? values.technicianId : "";
-  const phone = typeof values.phone === "string" ? values.phone.trim() : "";
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(technicianId) || !/^[+0-9() .-]{7,30}$/.test(phone)) {
-    return NextResponse.json({ error: "Enter a valid technician phone number." }, { status: 400 });
-  }
-
-  const query = new URLSearchParams({ select: "id", id: `eq.${technicianId}`, role: "eq.technician", active: "eq.true" });
-  try {
-    const response = await fetch(`${config.url}/rest/v1/profiles?${query}`, {
-      method: "PATCH",
-      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json", Prefer: "return=representation" },
-      body: JSON.stringify({ phone }),
-      cache: "no-store",
-    });
-    if (!response.ok) return NextResponse.json({ error: "The technician phone number could not be saved." }, { status: 502 });
-    const updated = (await response.json()) as { id: string }[];
-    if (!updated.length) return NextResponse.json({ error: "The active technician could not be found." }, { status: 404 });
-    return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ error: "Technician details are temporarily unavailable." }, { status: 503 });
-  }
-}
