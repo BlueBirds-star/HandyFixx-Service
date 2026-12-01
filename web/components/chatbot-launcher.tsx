@@ -1,0 +1,76 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import Script from "next/script";
+
+declare global {
+  interface Window {
+    botpress?: {
+      on: (eventName: string, callback: () => void) => void;
+    };
+  }
+}
+
+const injectUrl = "https://cdn.botpress.cloud/webchat/v3.3/inject.js";
+const configUrl = process.env.NEXT_PUBLIC_BOTPRESS_CONFIG_SCRIPT_URL;
+
+function isAllowedConfigUrl(value: string | undefined): value is string {
+  if (!value) return false;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "files.bpcontent.cloud";
+  } catch {
+    return false;
+  }
+}
+
+const safeConfigUrl = isAllowedConfigUrl(configUrl) ? configUrl : undefined;
+
+export function ChatbotLauncher() {
+  const [injectReady, setInjectReady] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [configFailed, setConfigFailed] = useState(false);
+
+  const onConfigReady = useCallback(() => {
+    if (!window.botpress) return;
+
+    window.botpress.on("webchat:opened", () => setIsOpen(true));
+    window.botpress.on("webchat:closed", () => setIsOpen(false));
+  }, []);
+
+  if (!safeConfigUrl || configFailed) return null;
+
+  return (
+    <>
+      <Script
+        src={injectUrl}
+        strategy="afterInteractive"
+        onReady={() => setInjectReady(true)}
+        onError={() => setConfigFailed(true)}
+      />
+      {injectReady && (
+        <Script
+          src={safeConfigUrl}
+          strategy="afterInteractive"
+          onReady={onConfigReady}
+          onError={() => setConfigFailed(true)}
+        />
+      )}
+      <button
+        id="handyfix-chat-toggle"
+        className={`chatbot-launcher${isOpen ? " is-open" : ""}`}
+        type="button"
+        aria-label={isOpen ? "Close HandyFix chat" : "Open HandyFix chat"}
+        aria-expanded={isOpen}
+      >
+        <span className="chatbot-launcher__label" aria-hidden="true">
+          HandyFix ChatBot
+        </span>
+        <span className="chatbot-launcher__icon" aria-hidden="true">
+          {isOpen ? "×" : "Chat"}
+        </span>
+      </button>
+    </>
+  );
+}
