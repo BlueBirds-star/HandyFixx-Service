@@ -6,9 +6,9 @@ import { useEffect, useRef } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { contact, emergencyCopy } from "@/content/site";
 
-type SiteHeaderProps = { variant?: "full" | "theme-only"; hideBrandNameOnMobile?: boolean };
+type SiteHeaderProps = { variant?: "full" | "theme-only"; hideBrandNameOnMobile?: boolean; hideEmergencyBar?: boolean };
 
-export function SiteHeader({ variant = "full", hideBrandNameOnMobile = false }: SiteHeaderProps) {
+export function SiteHeader({ variant = "full", hideBrandNameOnMobile = false, hideEmergencyBar = false }: SiteHeaderProps) {
   const themeOnly = variant === "theme-only";
   const headerRef = useRef<HTMLElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
@@ -79,7 +79,7 @@ export function SiteHeader({ variant = "full", hideBrandNameOnMobile = false }: 
           </>
         )}
       </div>
-      {!themeOnly && (
+      {!themeOnly && !hideEmergencyBar && (
         <div className="emergency-strip" role="region" aria-label="Emergency help">
           <p><strong>Need urgent help?</strong> Call-only emergency line · {emergencyCopy.hours}</p>
           <a href={contact.emergencyHref}>Call {contact.emergencyNumber}</a>
