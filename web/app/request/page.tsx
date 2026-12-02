@@ -48,7 +48,7 @@ async function RequestContent() {
 export default function RequestPage() {
   return (
     <>
-      <SiteHeader hideEmergencyBar />
+      <SiteHeader variant="theme-only" />
       <Suspense fallback={<main className="request-page section-wrap"><p className="staff-muted">Preparing the request page…</p></main>}>
         <RequestContent />
       </Suspense>
