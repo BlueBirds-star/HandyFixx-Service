@@ -284,6 +284,8 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .home-page .footer-links a:hover { color: var(--highlight); }
 
 .dark .emergency-panel { border-color: #7f1d1d; background: #2c1c20; color: #fee2e2; }.dark .emergency-panel p:not(.eyebrow) { color: #fecaca; }.dark .emergency-strip { border-color: #7f1d1d; background: #3b1c22; color: #fecaca; }
+:root:not(.dark) .emergency-panel { border-color: #7f1d1d; background: #2c1c20; color: #fee2e2; }
+:root:not(.dark) .emergency-panel p:not(.eyebrow) { color: #fecaca; }
 :root:not(.dark) .emergency-strip { border-color: #7f1d1d; background: #3b1c22; color: #fecaca; }
 
 @media (max-width: 760px) {
