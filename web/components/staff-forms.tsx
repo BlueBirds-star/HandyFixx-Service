@@ -67,7 +67,6 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
   const [deletedRequestIds, setDeletedRequestIds] = useState<Set<string>>(() => new Set());
   const router = useRouter();
@@ -194,12 +193,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     : role === "admin" && adminView === "assigned-requests"
       ? visibleJobs.filter((job) => job.status !== "new" && job.status !== "reassignment_needed" && job.status !== "deleted")
       : visibleJobs;
-  const filteredJobs = sectionJobs.filter((job) => statusFilter === "all" || job.status === statusFilter);
-  const statusOptions = role === "admin" && adminView === "client-requests"
-    ? ["new", "reassignment_needed"]
-    : role === "admin" && adminView === "assigned-requests"
-      ? ["accepted", "assigned", "confirmed", "on_the_way", "on_site", "working", "done", "declined"]
-      : ["new", "accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "on_site", "working", "done", "declined"];
+  const displayedJobs = sectionJobs;
 
   return <>
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
@@ -217,8 +211,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     </section>}
     {!(role === "admin" && adminView === "add-technician") && <>
     {role === "admin" && <div className="admin-requests-heading"><h2>{adminView === "client-requests" ? "Client requests" : "Assigned requests"}</h2><p>{adminView === "client-requests" ? "Review new requests, reassign declined jobs to another technician, or delete them from the queue." : "Assign accepted requests and follow their progress."}</p></div>}
-    <div className="staff-filter"><label htmlFor="staff-status-filter">Filter requests</label><select id="staff-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statusOptions.map((status) => <option key={status} value={status}>{status === "reassignment_needed" ? "Declined / ready to reassign" : status.replaceAll("_", " ")}</option>)}</select><span>{filteredJobs.length} requests</span></div>
-    <div className="staff-jobs">{filteredJobs.map((job) => {
+    <div className="staff-jobs">{displayedJobs.map((job) => {
       const assignedTechnician = job.assigned_to ? technicians.find((tech) => tech.id === job.assigned_to) : undefined;
       const displayedUpdates = role === "admin" ? job.updates.filter((update) => !hiddenAdminUpdateStatuses.has(update.status)) : job.updates;
       return <article className="staff-job" key={job.id}>
@@ -227,7 +220,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       <div className="staff-job__action-row">{actionsFor(job)}</div>
       <details className="staff-history"><summary>Request updates ({displayedUpdates.length})</summary>{(role === "technician" || (role === "admin" && adminView === "assigned-requests")) && renderProgressChecklist(job)}{displayedUpdates.length > 0 && <ol>{displayedUpdates.map((update, index) => <li key={`${update.created_at}-${index}`}><strong>{update.status.replaceAll("_", " ")}</strong><span>{update.message}</span><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</time></li>)}</ol>}</details>
     </article>;
-    })}{filteredJobs.length === 0 && <div className="staff-empty"><h2>{sectionJobs.length ? "No requests match this status" : role === "technician" ? "No requests to show" : adminView === "client-requests" ? "No client requests" : "No assigned requests yet"}</h2><p>{sectionJobs.length ? "Choose another status to see more requests." : role === "technician" ? "Assigned jobs will appear here when they are ready for your work." : adminView === "client-requests" ? "New requests and jobs declined by technicians will appear here." : "Accepted requests will appear here when they are ready for technician assignment."}</p></div>}</div>
+    })}{displayedJobs.length === 0 && <div className="staff-empty"><h2>{role === "technician" ? "No requests to show" : adminView === "client-requests" ? "No client requests" : "No assigned requests yet"}</h2><p>{role === "technician" ? "Assigned jobs will appear here when they are ready for your work." : adminView === "client-requests" ? "New requests and jobs declined by technicians will appear here." : "Accepted requests will appear here when they are ready for technician assignment."}</p></div>}</div>
     </>}
   </>;
 }
