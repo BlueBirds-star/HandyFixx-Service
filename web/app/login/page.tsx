@@ -14,5 +14,5 @@ async function LoginContent({ searchParams }: LoginProps) {
 }
 
 export default function LoginPage(props: LoginProps) {
-  return <><SiteHeader variant="theme-only" /><Suspense fallback={<main className="staff-page"><p>Loading staff sign-in…</p></main>}><LoginContent {...props} /></Suspense></>;
+  return <><SiteHeader variant="theme-only" hideBrandName /><Suspense fallback={<main className="staff-page"><p>Loading staff sign-in…</p></main>}><LoginContent {...props} /></Suspense></>;
 }
