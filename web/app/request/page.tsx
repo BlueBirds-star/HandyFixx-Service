@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryForm } from "@/components/enquiry-form";
-import { RequestPrivacyModal } from "@/components/request-privacy-modal";
 import { SiteHeader } from "@/components/site-header";
 import { contact, homepageCopy } from "@/content/site";
 
@@ -14,8 +13,7 @@ export default function RequestPage() {
   return (
     <>
       <SiteHeader variant="theme-only" hideBrandName />
-      <RequestPrivacyModal>
-        <main className="request-page section-wrap">
+      <main className="request-page section-wrap">
           <Link className="tracking-home-link" href="/?skipIntro=1">← Back to home</Link>
           <div className="request-page__layout">
             <header className="request-page__intro">
@@ -36,8 +34,7 @@ export default function RequestPage() {
               <EnquiryForm />
             </section>
           </div>
-        </main>
-      </RequestPrivacyModal>
+      </main>
     </>
   );
 }

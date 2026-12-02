@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { contact } from "@/content/site";
+import { PrivacyPolicySections } from "@/components/privacy-policy-content";
 
 type RequestResult = { code: string; trackingUrl: string; smsStatus?: string };
 
@@ -26,7 +27,7 @@ export function EnquiryForm() {
       jobDescription: data.get("jobDescription"),
       isEmergency: data.get("isEmergency") === "on",
       smsConsent: data.get("smsConsent") === "on",
-      privacyAcknowledged: true,
+      privacyAcknowledged: data.get("privacyAcknowledged") === "on",
     };
 
     try {
@@ -97,7 +98,14 @@ export function EnquiryForm() {
         <input name="smsConsent" type="checkbox" />
         <span>I agree to receive SMS updates about this service request. This is optional and not required to submit the request; standard message rates may apply.</span>
       </label>
-      <p className="enquiry-form__privacy-consent">You accepted the <a href="/privacy">Privacy Policy</a> to continue. HandyFix will use your details to handle and follow up on this request. SMS updates are optional and require a separate opt-in.</p>
+      <details className="enquiry-form__privacy-policy">
+        <summary>Read the Privacy Policy</summary>
+        <div className="privacy-page__content"><PrivacyPolicySections /></div>
+      </details>
+      <label className="enquiry-form__privacy-consent">
+        <input name="privacyAcknowledged" type="checkbox" required />
+        <span>I have read the Privacy Policy and understand how HandyFix will use my information to handle this request.</span>
+      </label>
       <p className="enquiry-form__pricing">We see the job first, then tell you the cost.</p>
       {error && <p className="enquiry-form__error" role="alert">{error}</p>}
       <button className="button button--primary enquiry-form__submit" type="submit" disabled={submitting}>
