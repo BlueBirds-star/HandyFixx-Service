@@ -790,6 +790,10 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-sticky-header:not(.site-sticky-header--theme-only) .emergency-strip a { padding: 6px 13px; }
   .site-sticky-header--theme-only .theme-toggle { min-height: 44px; font-size: 14px; }
   .site-sticky-header--theme-only .theme-toggle__icon { width: 21px; height: 21px; }
+  .site-sticky-header .theme-toggle { border-color: #000; background: #000; color: #fff; }
+  .site-sticky-header .theme-toggle:hover { border-color: #000; background: #000; }
+  .site-sticky-header .theme-toggle__icon--sun,
+  .site-sticky-header .theme-toggle__icon--moon { color: #fff; }
 }
 
 @media (max-width: 380px) {
