@@ -62,6 +62,23 @@ export const serviceImages = [
   { file: "05_HandyFix_Service_Technician.jpg", folder: "gallery", thumbnailFolder: "gallery", alt: "HandyFix service technician ready for a customer visit." },
 ] as const;
 
+export const galleryImages = [
+  { file: "01_Indoor_Electrical_DB_Box_Diagnosis.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician diagnosing an indoor electrical distribution box." },
+  { file: "02_Main_Water_Valve_and_Pipe_Repair.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician repairing a main water valve and pipe." },
+  { file: "03_Ceiling_Conduit_and_Junction_Box_Fixing.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician fixing ceiling conduit and a junction box." },
+  { file: "04_Water_Pumping_Machine_Calibration.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician calibrating a water pumping machine." },
+  { file: "05_Prepaid_Meter_and_Isolator_Testing.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician testing a prepaid meter and isolator." },
+  { file: "06_Kitchen_Drain_and_Sink_Plumbing_Repair.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician repairing a kitchen drain and sink plumbing." },
+  { file: "07_Outdoor_Changeover_Switch_Maintenance.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician maintaining an outdoor changeover switch." },
+  { file: "08_Compound_Underground_Pipe_Repair.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician repairing an underground pipe in a compound." },
+  { file: "09_Wall_Sockets_and_Circuit_Continuity_Check.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician checking wall sockets and circuit continuity." },
+  { file: "10_Overhead_Water_Tank_System_Inspection.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician inspecting an overhead water tank system." },
+  { file: "11_Veranda_Breaker_Panel_Installation.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician installing a veranda breaker panel." },
+  { file: "12_Exterior_Multi-Story_PPR_Pipe_Installation.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician installing exterior multi-story PPR piping." },
+  { file: "13_Mobile_Service_Dispatch_Van_Loading.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Technician loading a mobile service dispatch van." },
+  { file: "14_Lead_Technician_Consultation_with_Customer.webp", folder: "gallery", thumbnailFolder: "gallery", alt: "Lead technician consulting with a customer." },
+] as const;
+
 export const faqs = [
   {
     question: "What services does HandyFix provide?",

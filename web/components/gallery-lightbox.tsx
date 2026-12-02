@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent, type UIEvent } from "react";
-import { serviceImages } from "@/content/site";
+import { galleryImages } from "@/content/site";
 
 export function GalleryLightbox() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -37,7 +37,7 @@ export function GalleryLightbox() {
   }
 
   function show(offset: number) {
-    setActive((current) => current === null ? null : (current + offset + serviceImages.length) % serviceImages.length);
+    setActive((current) => current === null ? null : (current + offset + galleryImages.length) % galleryImages.length);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
@@ -65,7 +65,7 @@ export function GalleryLightbox() {
     <>
       <div ref={gallery} className="gallery-grid" role="region" aria-roledescription="carousel" aria-label="HandyFix service photo gallery. Swipe or scroll horizontally to browse." tabIndex={0} onScroll={loopGallery}>
         {["before", "middle", "after"].map((copy) => <div className="gallery-loop-copy" data-gallery-copy={copy === "middle" ? "middle" : undefined} aria-hidden={copy !== "middle"} key={copy}>
-          {serviceImages.map((image, index) => (
+          {galleryImages.map((image, index) => (
             <button className={`gallery-item gallery-item--${index + 1}`} key={image.file} type="button" tabIndex={copy === "middle" ? 0 : -1} onClick={() => open(index)} aria-label={`View image ${index + 1}: ${image.alt}`}>
               <Image src={`/images/${image.thumbnailFolder}/${image.file}`} alt={image.alt} fill sizes="(max-width: 700px) 74vw, 280px" />
               <span className="gallery-item__hint" aria-hidden="true">View image</span>
@@ -84,21 +84,21 @@ export function GalleryLightbox() {
       >
         {active !== null && <div className="gallery-lightbox__panel">
           <div className="gallery-lightbox__topbar">
-          <h3 id="gallery-lightbox-title">Image {active + 1} of {serviceImages.length}</h3>
+          <h3 id="gallery-lightbox-title">Image {active + 1} of {galleryImages.length}</h3>
             <button type="button" className="gallery-lightbox__close" onClick={close} autoFocus aria-label="Close image viewer">×</button>
           </div>
           <div className="gallery-lightbox__media" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => { touchStart.current = null; }}>
             <Image
-              key={serviceImages[active].file}
-              src={`/images/${serviceImages[active].folder}/${serviceImages[active].file}`}
-              alt={serviceImages[active].alt}
+              key={galleryImages[active].file}
+              src={`/images/${galleryImages[active].folder}/${galleryImages[active].file}`}
+              alt={galleryImages[active].alt}
               fill
               sizes="(max-width: 800px) 100vw, 90vw"
               loading="eager"
             />
           </div>
           <div className="gallery-lightbox__footer">
-            <p>{serviceImages[active].alt.replace(/^Illustration of /, "")}</p>
+            <p>{galleryImages[active].alt.replace(/^Illustration of /, "")}</p>
             <span>HandyFix Services gallery</span>
             <div className="gallery-lightbox__navigation">
               <button type="button" onClick={() => show(-1)} aria-label="Previous image">‹</button>

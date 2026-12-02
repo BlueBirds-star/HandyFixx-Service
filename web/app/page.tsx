@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { LandingSlideshow } from "@/components/landing-slideshow";
 import { LocationMap } from "@/components/location-map";
 import { IntroVideoGate } from "@/components/intro-video-gate";
@@ -75,6 +76,10 @@ export default function Home() {
       <section className="section section-wrap gallery-section">
         <div className="section-heading"><p className="eyebrow">A look at the work</p><h2>Care for the details</h2></div>
         <LandingSlideshow />
+        <div className="gallery-showcase">
+          <div className="section-heading"><p className="eyebrow">Picture gallery</p><h3>Service photo gallery</h3><p>Swipe or scroll through our electrical and plumbing work, and click any photo to view it larger.</p></div>
+          <GalleryLightbox />
+        </div>
       </section>
 
       <section className="faq-section">
