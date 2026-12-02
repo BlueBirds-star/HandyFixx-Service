@@ -169,7 +169,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       const next: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "on_site", on_site: "working", working: "approval_pending", completion_approved: "done" };
       const status = next[job.status];
       if (!status) return <p className="staff-muted">No action needed for this request.</p>;
-      const label: Record<string, string> = { confirmed: "Accept job", on_the_way: "On the way", on_site: "On site", working: "Job in progress", approval_pending: "Request customer approval", done: "Job done" };
+      const label: Record<string, string> = { confirmed: "Accept job", on_the_way: "On the way", on_site: "On site", working: "Job in progress", approval_pending: "Job done", done: "Job done" };
       return <button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "advance", enquiryId: job.id, nextStatus: status })}>{busy === job.id ? "Saving…" : label[status]}</button>;
     }
     if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;

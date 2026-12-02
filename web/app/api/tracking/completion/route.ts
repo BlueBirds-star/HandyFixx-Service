@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (!current) return NextResponse.json({ error: "We couldn’t find a request with that tracking code." }, { status: 404 });
   if (current.status !== "approval_pending") return NextResponse.json({ error: "This request is no longer waiting for approval. Refresh the page." }, { status: 409 });
 
-  const nextStatus = action === "approve" ? "completion_approved" : "working";
+  const nextStatus = action === "approve" ? "done" : "working";
   const updateQuery = new URLSearchParams({ id: `eq.${current.id}`, status: "eq.approval_pending" });
   const updateResponse = await fetch(`${base}?${updateQuery}`, {
     method: "PATCH",
