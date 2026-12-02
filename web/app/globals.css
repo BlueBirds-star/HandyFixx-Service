@@ -675,6 +675,52 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-sticky-header--theme-only .theme-toggle { min-height: 36px; padding-inline: 8px; gap: 5px; font-size: 12px; }
 }
 
+/* Give the navigation controls more room while preserving the compact phone row. */
+.site-sticky-header:not(.site-sticky-header--theme-only) .brand__full-logo { width: 92px; height: 61px; }
+.site-sticky-header:not(.site-sticky-header--theme-only) .brand__name { font-size: clamp(28px, 3vw, 34px); }
+.site-sticky-header .header-whatsapp,
+.site-sticky-header .header-staff-link,
+.site-sticky-header .header-quick-link,
+.site-sticky-header .theme-toggle { min-height: 48px; font-size: 14px; }
+.site-sticky-header .header-whatsapp { padding-inline: 17px; }
+.site-sticky-header .header-whatsapp svg,
+.site-sticky-header .header-staff-link svg,
+.site-sticky-header .header-quick-link svg { width: 21px; height: 21px; }
+.site-sticky-header .header-staff-link { padding-inline: 16px; gap: 9px; }
+.site-sticky-header .header-quick-link { gap: 8px; }
+.site-sticky-header .theme-toggle { padding-inline: 14px; gap: 9px; }
+.site-sticky-header .theme-toggle__icon { width: 21px; height: 21px; }
+.site-sticky-header:not(.site-sticky-header--theme-only) .emergency-strip { min-height: 50px; font-size: 14px; }
+.site-sticky-header:not(.site-sticky-header--theme-only) .emergency-strip a { padding: 6px 13px; }
+
+@media (max-width: 1100px) {
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-quick-link { width: 46px; min-width: 46px; min-height: 46px; }
+}
+
+@media (max-width: 560px) {
+  .site-sticky-header:not(.site-sticky-header--theme-only) .brand__full-logo { width: 94px; height: 63px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a,
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle { width: 42px; min-width: 42px; min-height: 42px; flex-basis: 42px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a svg { width: 21px; height: 21px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle__icon { width: 20px; height: 20px; font-size: 19px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-actions { gap: 7px; }
+}
+
+@media (max-width: 380px) {
+  .site-sticky-header:not(.site-sticky-header--theme-only) .brand__full-logo { width: 86px; height: 57px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a,
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle { width: 38px; min-width: 38px; min-height: 38px; flex-basis: 38px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a svg { width: 20px; height: 20px; }
+}
+
+@media (max-width: 340px) {
+  .site-sticky-header:not(.site-sticky-header--theme-only) .brand__full-logo { width: 70px; height: 47px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a,
+  .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle { width: 35px; min-width: 35px; min-height: 35px; flex-basis: 35px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a svg { width: 19px; height: 19px; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-actions { gap: 4px; }
+}
+
 :root:not(.dark) .service-card,
 :root:not(.dark) .admin-section-card,
 :root:not(.dark) .feature-card {
