@@ -65,17 +65,19 @@ export function LandingSlideshow() {
           draggable={false}
           className="landing-slideshow__image"
         />
-        {incoming !== null && <div key={shownImage.file} className="landing-slideshow__reveal" aria-hidden="true" onAnimationEnd={finishReveal}>
-          <Image
-            src={`/images/${shownImage.folder}/${shownImage.file}`}
-            alt=""
-            fill
-            sizes="(max-width: 700px) 100vw, 1020px"
-            draggable={false}
-            className="landing-slideshow__image"
-          />
-          <span className="landing-slideshow__wipe-line" />
-        </div>}
+        {incoming !== null && <>
+          <div key={shownImage.file} className="landing-slideshow__reveal" aria-hidden="true" onAnimationEnd={finishReveal}>
+            <Image
+              src={`/images/${shownImage.folder}/${shownImage.file}`}
+              alt=""
+              fill
+              sizes="(max-width: 700px) 100vw, 1020px"
+              draggable={false}
+              className="landing-slideshow__image"
+            />
+          </div>
+          <span className="landing-slideshow__wipe-line" aria-hidden="true" />
+        </>}
         <div className="landing-slideshow__caption" aria-live="polite">
           <p>{shownImage.alt}</p>
           <span>{shownIndex + 1} / {serviceImages.length}</span>
