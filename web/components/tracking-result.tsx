@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { lookupEnquiry } from "@/lib/tracking";
 import { TrackingLiveRefresh } from "@/components/tracking-live-refresh";
+import { TrackingApprovalActions } from "@/components/tracking-approval-actions";
 
 const statusLabels: Record<string, string> = {
   new: "Request received",
@@ -11,6 +12,8 @@ const statusLabels: Record<string, string> = {
   on_the_way: "On the way",
   on_site: "Technician on site",
   working: "Work in progress",
+  approval_pending: "Waiting for your approval",
+  completion_approved: "Completion approved",
   done: "Completed",
   declined: "Unable to take this request",
   deleted: "Request deleted",
@@ -64,6 +67,7 @@ export async function TrackingResult({ code }: { code: string }) {
         </div>
         {enquiry.is_emergency && <p className="tracking-emergency">Emergency request</p>}
         {enquiry.status === "deleted" && <p className="tracking-deleted">Your request is being deleted by HandyFix and will no longer be processed.</p>}
+        {enquiry.status === "completion_approved" && <p>The technician will mark the job done after your approval.</p>}
         <dl className="tracking-details">
           <div><dt>Service</dt><dd>{enquiry.service}</dd></div>
           <div><dt>Submitted</dt><dd>{formatDate(enquiry.created_at)}</dd></div>
@@ -78,6 +82,8 @@ export async function TrackingResult({ code }: { code: string }) {
           )}
         </section>}
       </section>
+
+      {enquiry.status === "approval_pending" && <TrackingApprovalActions code={enquiry.code} />}
 
       <section className="tracking-card" aria-labelledby="tracking-updates-title">
         <p className="eyebrow">Progress</p>

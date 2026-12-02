@@ -53,6 +53,8 @@ const jobProgressPhases = [
   { status: "on_the_way", label: "Technician on the way" },
   { status: "on_site", label: "Technician is on site" },
   { status: "working", label: "Job in progress" },
+  { status: "approval_pending", label: "Waiting for client approval" },
+  { status: "completion_approved", label: "Client approved completion" },
   { status: "done", label: "Job done" },
 ] as const;
 
@@ -163,14 +165,15 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
         if (deleteConfirmationId === job.id) return renderDeleteConfirmation(job, "This permanently removes the completed job details from HandyFix.");
         return <div className="staff-job__actions"><span className="staff-muted">Job marked complete.</span><button className="staff-text-button staff-text-button--danger" type="button" disabled={busy === job.id} onClick={() => { setError(""); setMessage(""); setDeleteConfirmationId(job.id); }}>Delete job details</button></div>;
       }
-      const next: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "on_site", on_site: "working", working: "done" };
+      if (job.status === "approval_pending") return <p className="staff-muted">Waiting for the client to approve completion.</p>;
+      const next: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "on_site", on_site: "working", working: "approval_pending", completion_approved: "done" };
       const status = next[job.status];
       if (!status) return <p className="staff-muted">No action needed for this request.</p>;
-      const label: Record<string, string> = { confirmed: "Accept job", on_the_way: "On the way", on_site: "On site", working: "Job in progress", done: "Job done" };
+      const label: Record<string, string> = { confirmed: "Accept job", on_the_way: "On the way", on_site: "On site", working: "Job in progress", approval_pending: "Request customer approval", done: "Job done" };
       return <button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "advance", enquiryId: job.id, nextStatus: status })}>{busy === job.id ? "Saving…" : label[status]}</button>;
     }
     if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;
-    if (job.assigned_to && ["assigned", "confirmed", "on_the_way", "on_site", "working"].includes(job.status)) return <button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "unassign", enquiryId: job.id })}>{busy === job.id ? "Saving…" : "Return to Client Requests for reassignment"}</button>;
+    if (job.assigned_to && ["assigned", "confirmed", "on_the_way", "on_site", "working", "approval_pending", "completion_approved"].includes(job.status)) return <button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "unassign", enquiryId: job.id })}>{busy === job.id ? "Saving…" : "Return to Client Requests for reassignment"}</button>;
     if (job.status === "accepted" || job.status === "reassignment_needed") {
       if (job.status === "reassignment_needed" && deleteConfirmationId === job.id) {
         return renderDeleteConfirmation(job, "This permanently removes the declined job details from HandyFix.");

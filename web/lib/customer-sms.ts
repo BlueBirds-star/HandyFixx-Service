@@ -69,6 +69,7 @@ export function customerStatusSms(code: string, status: string): string | null {
     on_the_way: "Your HandyFix technician is on the way.",
     on_site: "Your HandyFix technician has arrived on site.",
     working: "Work has started on your HandyFix request.",
+    approval_pending: "Your technician marked the work complete. Please review it and approve completion in Track Job Progress.",
     done: "Work on your HandyFix request is complete.",
     declined: "HandyFix cannot take this request.",
     deleted: "Your HandyFix request is being deleted and will not be processed.",

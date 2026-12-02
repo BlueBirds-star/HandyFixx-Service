@@ -326,6 +326,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .tracking-home-link:hover, .tracking-back a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tracking-stack { max-width: 780px; margin: 26px auto 0; display: grid; gap: 16px; }
 .tracking-card { padding: clamp(22px, 5vw, 38px); border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.tracking-approval__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .tracking-card--message, .tracking-card--lookup { max-width: 680px; margin: 28px auto 0; }
 .tracking-card h1, .tracking-card h2 { margin: 0; font-size: clamp(27px, 4vw, 36px); letter-spacing: -.04em; line-height: 1.12; }
 .tracking-card h2 { font-size: 23px; }
