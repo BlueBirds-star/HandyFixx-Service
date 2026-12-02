@@ -52,6 +52,10 @@ export default function Home() {
         <div><span className="trust-row__icon">⌂</span><p><strong>Electrical + plumbing</strong><br />Tell us what needs attention</p></div>
       </section>
 
+      <section className="section-wrap slideshow-section" aria-label="Service photo slideshow">
+        <LandingSlideshow />
+      </section>
+
       <section className="section section-wrap" id="services">
         <div className="section-heading"><p className="eyebrow">What we help with</p><h2>Practical help around the home</h2><p>Share the issue and HandyFix will arrange a visit to see the work.</p></div>
         <div className="service-grid">
@@ -74,12 +78,8 @@ export default function Home() {
       </section>
 
       <section className="section section-wrap gallery-section">
-        <div className="section-heading"><p className="eyebrow">A look at the work</p><h2>Care for the details</h2></div>
-        <LandingSlideshow />
-        <div className="gallery-showcase">
-          <div className="section-heading"><p className="eyebrow">Picture gallery</p><h3>Service photo gallery</h3><p>Swipe or scroll through our electrical and plumbing work, and click any photo to view it larger.</p></div>
-          <GalleryLightbox />
-        </div>
+        <div className="section-heading"><p className="eyebrow">A look at the work</p><h2>Care for the details</h2><p>Swipe or scroll through our electrical and plumbing work, and click any photo to view it larger.</p></div>
+        <GalleryLightbox />
       </section>
 
       <section className="faq-section">
