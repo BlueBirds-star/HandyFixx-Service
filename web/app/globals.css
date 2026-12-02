@@ -617,12 +617,12 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .landing-slideshow__wipe-line { position: absolute; z-index: 2; top: 0; bottom: 0; left: 50%; width: 1mm; background: #fff; box-shadow: 0 0 16px rgb(255 255 255 / .8); animation: landing-slideshow-line 2.5s ease-in-out both; pointer-events: none; }
 @property --landing-wipe-progress { syntax: "<percentage>"; inherits: false; initial-value: -3%; }
 @keyframes landing-slideshow-reveal {
-  0%, 28% { --landing-wipe-progress: -3%; }
+  0%, 60% { --landing-wipe-progress: -3%; }
   100% { --landing-wipe-progress: 103%; }
 }
 @keyframes landing-slideshow-line {
   0% { left: 50%; }
-  28% { left: 0; }
+  60% { left: 0; }
   100% { left: 100%; }
 }
 .landing-slideshow__caption { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; min-height: 74px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(transparent, rgb(0 0 0 / .76)); color: #fff; }
