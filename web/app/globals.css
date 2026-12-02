@@ -565,6 +565,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   pointer-events: none;
 }
 .hero__background { position: absolute; inset: 0; z-index: -10; overflow: hidden; }
+.hero__picture { position: absolute; inset: 0; display: block; }
 .hero__background-image { object-fit: cover; object-position: center; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .hero__overlay { position: absolute; inset: 0; z-index: 0; background: rgb(0 0 0 / .55); }
 .home-page .hero--background .hero__content {

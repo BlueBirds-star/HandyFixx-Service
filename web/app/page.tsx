@@ -15,15 +15,22 @@ export default function Home() {
     <main className="home-page">
       <section className="hero hero--background relative flex min-h-[80vh] items-center justify-center overflow-hidden isolate" aria-labelledby="hero-title">
         <div className="hero__background absolute inset-0 -z-10" aria-hidden="true">
-          <Image
-            src="/images/hero-bg.jpg"
-            alt=""
-            fill
-            priority
-            draggable={false}
-            sizes="100vw"
-            className="object-cover object-center hero__background-image"
-          />
+          <picture className="hero__picture">
+            <source
+              media="(max-width: 767px) and (orientation: portrait)"
+              srcSet="/images/hero-bg-portrait.webp"
+              type="image/webp"
+            />
+            <Image
+              src="/images/hero-bg.jpg"
+              alt=""
+              fill
+              priority
+              draggable={false}
+              sizes="100vw"
+              className="object-cover object-center hero__background-image"
+            />
+          </picture>
         </div>
         <div className="hero__overlay absolute inset-0 z-0 bg-black/55" aria-hidden="true" />
         <div className="hero__content relative z-10">
