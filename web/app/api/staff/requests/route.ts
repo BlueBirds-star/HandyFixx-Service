@@ -91,7 +91,17 @@ export async function POST(request: Request) {
   const patchQuery = new URLSearchParams({ id: `eq.${enquiryId}`, status: `eq.${current.status}` });
   if (staff.profile.role === "technician") patchQuery.set("assigned_to", `eq.${staff.profile.id}`);
   const response = await dbRequest(`${base}?${patchQuery}`, staff.accessToken, config.anonKey, { method: "PATCH", body: JSON.stringify(patch) });
-  if (!response.ok) return NextResponse.json({ error: "The update was blocked. Refresh the page and try again." }, { status: response.status === 401 ? 401 : 409 });
+  if (!response.ok) {
+    const detail = await response.text();
+    console.error("Staff request update failed.", {
+      status: response.status,
+      action,
+      currentStatus: current.status,
+      nextStatus: patch.status,
+      detail: detail.slice(0, 400),
+    });
+    return NextResponse.json({ error: "The update was blocked. Refresh the page and try again." }, { status: response.status === 401 ? 401 : 409 });
+  }
   const rows = (await response.json()) as unknown[];
   if (!rows.length) return NextResponse.json({ error: "The request changed. Refresh the page and try again." }, { status: 409 });
   const smsMessage = typeof patch.status === "string" ? customerStatusSms(current.code, patch.status) : null;
