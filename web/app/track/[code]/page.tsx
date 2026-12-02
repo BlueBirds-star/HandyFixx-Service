@@ -20,7 +20,7 @@ export default function TrackedRequestPage({ params }: TrackedRequestPageProps) 
     <>
     <SiteHeader variant="theme-only" hideBrandName />
     <main className="tracking-page section-wrap">
-      <Link className="tracking-home-link" href="/">← Back to HandyFix</Link>
+      <Link className="tracking-home-link" href="/?skipIntro=1">← Back to HandyFix</Link>
       <Suspense fallback={<section className="tracking-card" role="status">Loading your request…</section>}>
         <TrackedRequest params={params} />
       </Suspense>

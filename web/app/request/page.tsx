@@ -16,7 +16,7 @@ export default function RequestPage() {
       <SiteHeader variant="theme-only" hideBrandName />
       <RequestPrivacyModal>
         <main className="request-page section-wrap">
-          <Link className="tracking-home-link" href="/">← Back to home</Link>
+          <Link className="tracking-home-link" href="/?skipIntro=1">← Back to home</Link>
           <div className="request-page__layout">
             <header className="request-page__intro">
               <p className="eyebrow">Request a visit</p>

@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
       <main className="privacy-page section-wrap">
-        <Link className="tracking-home-link" href="/">← Back to home</Link>
+        <Link className="tracking-home-link" href="/?skipIntro=1">← Back to home</Link>
         <article className="privacy-page__content">
           <p className="eyebrow">Your information</p>
           <h1>Privacy Policy</h1>

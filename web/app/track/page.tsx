@@ -31,7 +31,7 @@ async function TrackingSearch({ searchParams }: TrackPageProps) {
 
   return (
     <main className="tracking-page section-wrap">
-      <Link className="tracking-home-link" href="/">← Back to HandyFix</Link>
+      <Link className="tracking-home-link" href="/?skipIntro=1">← Back to HandyFix</Link>
       {lookupCode ? <TrackingResult code={lookupCode} /> : <TrackingLookupForm />}
     </main>
   );

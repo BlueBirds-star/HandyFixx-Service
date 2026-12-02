@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; afterIntro?: ReactNode }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -9,7 +9,14 @@ export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; 
   const [needsPlaybackGesture, setNeedsPlaybackGesture] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("skipIntro") === "1") {
+      url.searchParams.delete("skipIntro");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+      setIsOpen(false);
+      return;
+    }
     if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;

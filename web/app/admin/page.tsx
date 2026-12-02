@@ -46,7 +46,7 @@ async function AdminContent() {
   }
   const jobs: StaffJob[] = enquiries.map((enquiry) => ({ ...enquiry, declined_by_name: declinedByName.get(enquiry.id) ?? null, updates: updates.filter((update) => update.enquiry_id === enquiry.id).map(({ status, message, created_at }) => ({ status, message, created_at })) }));
 
-  return <main className="staff-page"><div className="staff-page__top"><Link className="tracking-home-link" href="/">← Back to HandyFix</Link><StaffLogout /></div><header className="staff-page__heading"><div><p className="eyebrow">Admin workspace</p><h1>Workspace</h1><p>Choose a tool below to manage staff and service requests.</p></div><span>{staff.profile.full_name}</span></header><AdminWorkspace jobs={jobs} technicians={technicians} /></main>;
+  return <main className="staff-page"><div className="staff-page__top"><Link className="tracking-home-link" href="/?skipIntro=1">← Back to HandyFix</Link><StaffLogout /></div><header className="staff-page__heading"><div><p className="eyebrow">Admin workspace</p><h1>Workspace</h1><p>Choose a tool below to manage staff and service requests.</p></div><span>{staff.profile.full_name}</span></header><AdminWorkspace jobs={jobs} technicians={technicians} /></main>;
 }
 
 export default function AdminPage() {
