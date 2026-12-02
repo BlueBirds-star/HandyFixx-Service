@@ -18,7 +18,9 @@ export async function POST(request: Request) {
   }
   const rateLimit = await consumeRateLimit(request.headers, "login", 20, 600);
   if (rateLimit === "limited") return NextResponse.json({ error: "Too many sign-in attempts. Please wait a few minutes and try again." }, { status: 429 });
-  if (rateLimit === "unavailable") return NextResponse.json({ error: "Staff sign-in is temporarily unavailable." }, { status: 503 });
+  if (rateLimit === "unavailable") {
+    console.error("Custom staff sign-in rate limiting is unavailable; continuing with Supabase Auth rate limits.");
+  }
   const config = supabaseConfig();
   if (!config) return NextResponse.json({ error: "Staff sign-in is temporarily unavailable." }, { status: 503 });
 
