@@ -13,14 +13,15 @@ async function dbRequest(url: string, token: string, key: string, init: RequestI
 async function deleteEnquiryRecord(base: string, query: URLSearchParams, accessToken: string, anonKey: string) {
   let deleteResponse = await dbRequest(`${base}?${query}`, accessToken, anonKey, { method: "DELETE" });
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!deleteResponse.ok && (deleteResponse.status === 401 || deleteResponse.status === 403) && serviceKey) {
+  let deletedRows: unknown[] | null = deleteResponse.ok ? (await deleteResponse.json()) as unknown[] : null;
+  if ((!deleteResponse.ok && (deleteResponse.status === 401 || deleteResponse.status === 403) || deleteResponse.ok && !deletedRows?.length) && serviceKey) {
     deleteResponse = await dbRequest(`${base}?${query}`, serviceKey, serviceKey, { method: "DELETE" });
+    deletedRows = deleteResponse.ok ? (await deleteResponse.json()) as unknown[] : null;
   }
   if (!deleteResponse.ok) {
     return NextResponse.json({ error: "The job details could not be deleted. Refresh the page and try again." }, { status: deleteResponse.status === 401 ? 401 : 409 });
   }
-  const deletedRows = (await deleteResponse.json()) as unknown[];
-  if (!deletedRows.length) return NextResponse.json({ error: "The job changed. Refresh the page and try again." }, { status: 409 });
+  if (!deletedRows?.length) return NextResponse.json({ error: "The job changed. Refresh the page and try again." }, { status: 409 });
   return NextResponse.json({ ok: true });
 }
 
