@@ -14,6 +14,12 @@ The additive migration `migrations/20261205000000_request_job_description.sql` s
 
 The additive migration `migrations/20261209000000_technician_delete_done_job.sql` allows technicians to delete their own completed (`done`) job records and cascading timeline updates.
 
+The additive migration `migrations/20261211000000_admin_delete_declined_job.sql` allows active administrators to delete job records declined by a technician (`reassignment_needed`) and their cascading timeline updates.
+
+The additive migration `migrations/20261212000000_technician_on_site_phase.sql` adds the `on_site` ("Technician is on site") status phase between `on_the_way` and `working` across status checks, RLS, transition guards, timeline updates, and tracking lookups.
+
+The additive migration `migrations/20261213000000_hide_technician_decline_from_customer.sql` keeps technician declines (`reassignment_needed`) hidden from the customer's tracking page while allowing administrators to decline requests (which notifies the customer).
+
 The additive migrations `migrations/20261206000000_customer_technician_contact.sql` and `migrations/20261210000000_tracking_technician_contact.sql` store technician phone numbers and expose the assigned technician's name and phone number on the customer's tracking page while the job is assigned or in progress.
 
 Customer SMS is sent through Termii's transactional DND route. Set `TERMII_API_BASE_URL`, `TERMII_API_KEY`, and `TERMII_SENDER_ID` as server-only variables in local `.env.local` and the hosting environment. Use the exact account-specific base URL shown in the Termii dashboard and a registered 3–11 character sender ID. Termii requires DND transactional route activation for an account; request activation from Termii support before expecting delivery. SMS service updates are sent only for requests with recorded consent.

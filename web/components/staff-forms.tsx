@@ -46,6 +46,14 @@ export type StaffJob = { id: string; code: string; full_name: string; email?: st
 export type StaffTechnician = { id: string; full_name: string; email: string; address: string; phone: string; skill: string; active: boolean };
 export type AdminView = "add-technician" | "technicians" | "client-requests" | "assigned-requests";
 
+const jobProgressPhases = [
+  { status: "confirmed", label: "Technician accept job" },
+  { status: "on_the_way", label: "Technician on the way" },
+  { status: "on_site", label: "Technician is on site" },
+  { status: "working", label: "Job in progress" },
+  { status: "done", label: "Job done" },
+] as const;
+
 async function sendStaffAction(path: string, body: Record<string, string>): Promise<{ smsStatus?: CustomerSmsStatus }> {
   const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const result = (await response.json()) as { error?: string; smsStatus?: CustomerSmsStatus };
@@ -70,8 +78,12 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
         ? "Request accepted. The customer can see the update on their tracking page."
         : body.action === "unassign"
           ? "Technician unassigned. The request is back with the admin for reassignment."
+        : body.action === "assign"
+          ? "Technician assigned. The request is now in Assigned Requests."
         : body.action === "decline"
-          ? "Request returned to the admin for reassignment."
+          ? (role === "admin"
+            ? "Request declined. The customer can see this update on their tracking page."
+            : "Request returned to the admin for reassignment without notifying the customer.")
         : body.action === "delete"
           ? (role === "technician" ? "Completed job details deleted." : "Request deleted and removed from the client request dashboard.")
           : "Saved. The request timeline has been updated.";
@@ -104,43 +116,88 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
     finally { setBusy(""); }
   }
 
+  function renderDeleteConfirmation(job: StaffJob, description: string) {
+    return <div className="staff-job__delete-confirmation" role="group" aria-label={`Confirm deletion of job ${job.code}`}>
+      <div><strong>Delete job details for {job.code}?</strong><p>{description}</p></div>
+      <button className="button button--danger" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>{busy === job.id ? "Deleting…" : "Confirm delete"}</button>
+      <button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => setDeleteConfirmationId(null)}>Cancel</button>
+    </div>;
+  }
+
+  function renderProgressChecklist(job: StaffJob) {
+    const currentPhaseIndex = jobProgressPhases.findIndex((phase) => phase.status === job.status);
+    return (
+      <ul className="staff-progress-list" aria-label="Job progress milestones">
+        {jobProgressPhases.map((phase, index) => {
+          const completed = currentPhaseIndex >= index;
+          const matchingUpdate = completed
+            ? [...job.updates].reverse().find((update) => update.status === phase.status)
+            : undefined;
+          return (
+            <li key={phase.status} className={`staff-progress-item${completed ? " is-done" : ""}`}>
+              <span className="staff-progress-item__badge" aria-hidden="true">
+                {completed ? "✓" : ""}
+              </span>
+              <div className="staff-progress-item__content">
+                <strong>{phase.label}</strong>
+                <span>
+                  {completed
+                    ? matchingUpdate
+                      ? `Completed · ${new Date(matchingUpdate.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}`
+                      : "Completed"
+                    : "Pending"}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
   function actionsFor(job: StaffJob) {
     if (role === "technician") {
       if (job.status === "assigned") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept job</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline job</button></div>;
       if (job.status === "done") {
-        if (deleteConfirmationId === job.id) {
-          return <div className="staff-job__delete-confirmation" role="group" aria-label={`Confirm deletion of job ${job.code}`}>
-            <div><strong>Delete job details for {job.code}?</strong><p>This permanently removes the completed job details from HandyFix.</p></div>
-            <button className="button button--danger" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>{busy === job.id ? "Deleting…" : "Confirm delete"}</button>
-            <button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => setDeleteConfirmationId(null)}>Cancel</button>
-          </div>;
-        }
+        if (deleteConfirmationId === job.id) return renderDeleteConfirmation(job, "This permanently removes the completed job details from HandyFix.");
         return <div className="staff-job__actions"><span className="staff-muted">Job marked complete.</span><button className="staff-text-button staff-text-button--danger" type="button" disabled={busy === job.id} onClick={() => { setError(""); setMessage(""); setDeleteConfirmationId(job.id); }}>Delete job details</button></div>;
       }
-      const next: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "working", working: "done" };
+      const next: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "on_site", on_site: "working", working: "done" };
       const status = next[job.status];
       if (!status) return <p className="staff-muted">No action needed for this request.</p>;
-      const label: Record<string, string> = { confirmed: "Accept job", on_the_way: "On the way", working: "Start work", done: "Mark complete" };
+      const label: Record<string, string> = { confirmed: "Accept job", on_the_way: "On the way", on_site: "On site", working: "Job in progress", done: "Job done" };
       return <button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "advance", enquiryId: job.id, nextStatus: status })}>{busy === job.id ? "Saving…" : label[status]}</button>;
     }
-    if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;
+    if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;
     if (job.status === "assigned") return <button className="button button--quiet" disabled={busy === job.id} onClick={() => void act(job.id, { action: "unassign", enquiryId: job.id })}>{busy === job.id ? "Saving…" : "Return to admin for reassignment"}</button>;
-    if (job.status === "accepted" || job.status === "reassignment_needed") return <label className="staff-assign">{job.status === "reassignment_needed" ? "Reassign technician" : "Assign technician"}<select value={job.assigned_to ?? ""} onChange={(event) => void act(job.id, { action: "assign", enquiryId: job.id, technicianId: event.target.value })}><option value="">Choose a technician</option>{technicians.filter((tech) => tech.active && (tech.skill === "both" || tech.skill === job.service.toLowerCase())).map((tech) => <option key={tech.id} value={tech.id}>{tech.full_name}</option>)}</select></label>;
-    return <p className="staff-muted">{job.assigned_to ? `Assigned to ${technicians.find((tech) => tech.id === job.assigned_to)?.full_name ?? "a technician"}.` : "No further action needed."}</p>;
+    if (job.status === "accepted" || job.status === "reassignment_needed") {
+      if (job.status === "reassignment_needed" && deleteConfirmationId === job.id) {
+        return renderDeleteConfirmation(job, "This permanently removes the declined job details from HandyFix.");
+      }
+      const assignSelect = <label className="staff-assign">{job.status === "reassignment_needed" ? "Reassign technician" : "Assign technician"}<select value={job.assigned_to ?? ""} onChange={(event) => void act(job.id, { action: "assign", enquiryId: job.id, technicianId: event.target.value })}><option value="">Choose a technician</option>{technicians.filter((tech) => tech.active && (tech.skill === "both" || tech.skill === job.service.toLowerCase())).map((tech) => <option key={tech.id} value={tech.id}>{tech.full_name}</option>)}</select></label>;
+      const declineButton = <button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline request</button>;
+      if (job.status === "reassignment_needed") {
+        return <div className="staff-job__actions">{assignSelect}{declineButton}<button className="staff-text-button staff-text-button--danger" type="button" disabled={busy === job.id} onClick={() => { setError(""); setMessage(""); setDeleteConfirmationId(job.id); }}>Delete job details</button></div>;
+      }
+      return <div className="staff-job__actions">{assignSelect}{declineButton}</div>;
+    }
+    const assignedName = job.assigned_to ? technicians.find((tech) => tech.id === job.assigned_to)?.full_name ?? "a technician" : null;
+    if (job.status === "done") return <p className="staff-muted">{assignedName ? `Completed by ${assignedName}.` : "Job completed."}</p>;
+    return <p className="staff-muted">{assignedName ? `Assigned to ${assignedName}.` : "No further action needed."}</p>;
   }
 
   const visibleJobs = jobs.filter((job) => !deletedRequestIds.has(job.id));
   const sectionJobs = role === "admin" && adminView === "client-requests"
-    ? visibleJobs.filter((job) => job.status === "new")
+    ? visibleJobs.filter((job) => job.status === "new" || job.status === "reassignment_needed")
     : role === "admin" && adminView === "assigned-requests"
-      ? visibleJobs.filter((job) => job.status !== "new" && job.status !== "deleted" && job.status !== "done")
+      ? visibleJobs.filter((job) => job.status !== "new" && job.status !== "reassignment_needed" && job.status !== "deleted")
       : visibleJobs;
   const filteredJobs = sectionJobs.filter((job) => statusFilter === "all" || job.status === statusFilter);
   const statusOptions = role === "admin" && adminView === "client-requests"
-    ? ["new"]
+    ? ["new", "reassignment_needed"]
     : role === "admin" && adminView === "assigned-requests"
-      ? ["accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "working", "declined"]
-      : ["new", "accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "working", "done", "declined"];
+      ? ["accepted", "assigned", "confirmed", "on_the_way", "on_site", "working", "done", "declined"]
+      : ["new", "accepted", "reassignment_needed", "assigned", "confirmed", "on_the_way", "on_site", "working", "done", "declined"];
 
   return <>
     {(error || message) && <p className={error ? "staff-error" : "staff-success"} role="status">{error || message}</p>}
@@ -157,14 +214,17 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       </form>
     </section>}
     {!(role === "admin" && adminView === "add-technician") && <>
-    {role === "admin" && <div className="admin-requests-heading"><h2>{adminView === "client-requests" ? "Client requests" : "Assigned requests"}</h2><p>{adminView === "client-requests" ? "Review new requests, accept them, or delete them from the queue." : "Assign accepted requests, reassign declined jobs, and follow their progress."}</p></div>}
+    {role === "admin" && <div className="admin-requests-heading"><h2>{adminView === "client-requests" ? "Client requests" : "Assigned requests"}</h2><p>{adminView === "client-requests" ? "Review new requests, reassign declined jobs to another technician, or delete them from the queue." : "Assign accepted requests and follow their progress."}</p></div>}
     <div className="staff-filter"><label htmlFor="staff-status-filter">Filter requests</label><select id="staff-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statusOptions.map((status) => <option key={status} value={status}>{status === "reassignment_needed" ? "Declined / ready to reassign" : status.replaceAll("_", " ")}</option>)}</select><span>{filteredJobs.length} requests</span></div>
-    <div className="staff-jobs">{filteredJobs.map((job) => <article className="staff-job" key={job.id}>
+    <div className="staff-jobs">{filteredJobs.map((job) => {
+      const assignedTechnician = job.assigned_to ? technicians.find((tech) => tech.id === job.assigned_to) : undefined;
+      return <article className="staff-job" key={job.id}>
       <div className="staff-job__heading"><div><p className="eyebrow">{job.code}</p><h2>{job.service}{job.is_emergency ? <span className="staff-emergency">Emergency</span> : null}</h2><p className="staff-muted">{new Date(job.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</p>{job.status === "reassignment_needed" && job.declined_by_name && <p className="staff-muted">Declined by {job.declined_by_name} · Ready to reassign</p>}</div><span className={`status-badge status-badge--${job.status}`}>{job.status === "reassignment_needed" ? job.declined_by_name ? "Declined" : "Reassignment needed" : job.status.replaceAll("_", " ")}</span></div>
-      <dl className="staff-job__details"><div><dt>Customer</dt><dd>{job.full_name}</dd></div><div><dt>Service</dt><dd>{job.service}</dd></div>{role === "admin" && job.email && <div><dt>Email</dt><dd><a href={`mailto:${job.email}`}>{job.email}</a></dd></div>}<div><dt>Phone</dt><dd><a href={`tel:${job.phone.replace(/[^+\d]/g, "")}`}>{job.phone}</a></dd></div><div className="staff-job__address"><dt>Address</dt><dd>{job.address}</dd></div><div className="staff-job__description"><dt>Job description</dt><dd>{job.job_description || "No description provided."}</dd></div></dl>
+      <dl className="staff-job__details"><div><dt>Customer</dt><dd>{job.full_name}</dd></div><div><dt>Service</dt><dd>{job.service}</dd></div>{role === "admin" && job.email && <div><dt>Email</dt><dd><a href={`mailto:${job.email}`}>{job.email}</a></dd></div>}<div><dt>Phone</dt><dd><a href={`tel:${job.phone.replace(/[^+\d]/g, "")}`}>{job.phone}</a></dd></div><div className="staff-job__address"><dt>Address</dt><dd>{job.address}</dd></div>{role === "admin" && adminView === "assigned-requests" && <div><dt>Assigned technician</dt><dd>{assignedTechnician ? assignedTechnician.full_name : job.assigned_to ? "Assigned technician" : "Not assigned yet"}</dd></div>}<div className="staff-job__description"><dt>Job description</dt><dd>{job.job_description || "No description provided."}</dd></div></dl>
       <div className="staff-job__action-row">{actionsFor(job)}</div>
-      <details className="staff-history"><summary>Request updates ({job.updates.length})</summary><ol>{job.updates.map((update, index) => <li key={`${update.created_at}-${index}`}><strong>{update.status.replaceAll("_", " ")}</strong><span>{update.message}</span><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</time></li>)}</ol></details>
-    </article>)}{filteredJobs.length === 0 && <div className="staff-empty"><h2>{sectionJobs.length ? "No requests match this status" : role === "technician" ? "No requests to show" : adminView === "client-requests" ? "No new client requests" : "No assigned requests yet"}</h2><p>{sectionJobs.length ? "Choose another status to see more requests." : role === "technician" ? "Assigned jobs will appear here when they are ready for your work." : adminView === "client-requests" ? "New requests will appear here when customers submit the form." : "Accepted requests will appear here when they are ready for technician assignment."}</p></div>}</div>
+      <details className="staff-history"><summary>Request updates ({job.updates.length})</summary>{(role === "technician" || (role === "admin" && adminView === "assigned-requests")) && renderProgressChecklist(job)}<ol>{job.updates.map((update, index) => <li key={`${update.created_at}-${index}`}><strong>{update.status.replaceAll("_", " ")}</strong><span>{update.message}</span><time dateTime={update.created_at}>{new Date(update.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</time></li>)}</ol></details>
+    </article>;
+    })}{filteredJobs.length === 0 && <div className="staff-empty"><h2>{sectionJobs.length ? "No requests match this status" : role === "technician" ? "No requests to show" : adminView === "client-requests" ? "No client requests" : "No assigned requests yet"}</h2><p>{sectionJobs.length ? "Choose another status to see more requests." : role === "technician" ? "Assigned jobs will appear here when they are ready for your work." : adminView === "client-requests" ? "New requests and jobs declined by technicians will appear here." : "Accepted requests will appear here when they are ready for technician assignment."}</p></div>}</div>
     </>}
   </>;
 }

@@ -9,6 +9,7 @@ const statusLabels: Record<string, string> = {
   confirmed: "Technician accepted",
   reassignment_needed: "Being reassigned",
   on_the_way: "On the way",
+  on_site: "Technician on site",
   working: "Work in progress",
   done: "Completed",
   declined: "Unable to take this request",

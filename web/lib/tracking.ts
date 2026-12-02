@@ -27,8 +27,8 @@ export type LookupResult =
 
 const codePattern = /^HF-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{7}$/;
 const phonePattern = /^[+0-9() .-]{7,30}$/;
-const activeTechnicianStatuses = new Set(["assigned", "confirmed", "on_the_way", "working"]);
-const statuses = new Set(["new", "accepted", "assigned", "confirmed", "reassignment_needed", "on_the_way", "working", "done", "declined", "deleted"]);
+const activeTechnicianStatuses = new Set(["assigned", "confirmed", "on_the_way", "on_site", "working"]);
+const statuses = new Set(["new", "accepted", "assigned", "confirmed", "reassignment_needed", "on_the_way", "on_site", "working", "done", "declined", "deleted"]);
 
 function isTimestamp(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
@@ -59,15 +59,26 @@ function parseEnquiry(value: unknown): TrackingEnquiry | null {
     updates.push({ status: update.status, message: update.message, created_at: update.created_at });
   }
 
+  const latestReassignmentTimestamp = updates.reduce<number>(
+    (latest, update) => update.status === "reassignment_needed" ? Math.max(latest, Date.parse(update.created_at)) : latest,
+    Number.NEGATIVE_INFINITY
+  );
+  const publicUpdates = updates.filter((update) => {
+    if (update.status === "reassignment_needed") return false;
+    if (update.status === "assigned" && Date.parse(update.created_at) <= latestReassignmentTimestamp) return false;
+    return true;
+  });
+  const publicStatus = record.status === "reassignment_needed" ? "accepted" : record.status;
+
   return {
     code: record.code,
-    status: record.status,
+    status: publicStatus,
     service: record.service,
     is_emergency: record.is_emergency,
     created_at: record.created_at,
-    technician_name: typeof record.technician_name === "string" ? record.technician_name : null,
-    technician_phone: typeof record.technician_phone === "string" ? record.technician_phone : null,
-    updates,
+    technician_name: publicStatus === "accepted" ? null : (typeof record.technician_name === "string" ? record.technician_name : null),
+    technician_phone: publicStatus === "accepted" ? null : (typeof record.technician_phone === "string" ? record.technician_phone : null),
+    updates: publicUpdates,
   };
 }
 

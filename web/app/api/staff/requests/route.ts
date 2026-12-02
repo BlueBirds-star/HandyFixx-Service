@@ -10,6 +10,20 @@ async function dbRequest(url: string, token: string, key: string, init: RequestI
   return fetch(url, { ...init, headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "return=representation", ...init.headers }, cache: "no-store" });
 }
 
+async function deleteEnquiryRecord(base: string, query: URLSearchParams, accessToken: string, anonKey: string) {
+  let deleteResponse = await dbRequest(`${base}?${query}`, accessToken, anonKey, { method: "DELETE" });
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!deleteResponse.ok && (deleteResponse.status === 401 || deleteResponse.status === 403) && serviceKey) {
+    deleteResponse = await dbRequest(`${base}?${query}`, serviceKey, serviceKey, { method: "DELETE" });
+  }
+  if (!deleteResponse.ok) {
+    return NextResponse.json({ error: "The job details could not be deleted. Refresh the page and try again." }, { status: deleteResponse.status === 401 ? 401 : 409 });
+  }
+  const deletedRows = (await deleteResponse.json()) as unknown[];
+  if (!deletedRows.length) return NextResponse.json({ error: "The job changed. Refresh the page and try again." }, { status: 409 });
+  return NextResponse.json({ ok: true });
+}
+
 export async function POST(request: Request) {
   const staff = await getStaffContext();
   if (!staff) return NextResponse.json({ error: "Your session has ended. Please sign in again." }, { status: 401 });
@@ -33,7 +47,13 @@ export async function POST(request: Request) {
   let patch: Record<string, unknown>;
   if (staff.profile.role === "admin") {
     if (action === "accept" && current.status === "new") patch = { status: "accepted" };
+    else if (action === "decline" && ["new", "accepted", "assigned", "reassignment_needed"].includes(current.status)) {
+      patch = { status: "declined", assigned_to: null };
+    }
     else if (action === "delete" && current.status === "new") patch = { status: "deleted" };
+    else if (action === "delete" && current.status === "reassignment_needed") {
+      return deleteEnquiryRecord(base, new URLSearchParams({ id: `eq.${enquiryId}`, status: "eq.reassignment_needed" }), staff.accessToken, config.anonKey);
+    }
     else if (action === "unassign" && current.status === "assigned") patch = { status: "reassignment_needed", assigned_to: null };
     else if (action === "assign" && ["accepted", "reassignment_needed"].includes(current.status) && isId(values.technicianId)) {
       const profileQuery = new URLSearchParams({ select: "id,skill,active,role", id: `eq.${values.technicianId}`, limit: "1" });
@@ -52,22 +72,13 @@ export async function POST(request: Request) {
     }
     if (action === "delete") {
       if (current.status !== "done") return NextResponse.json({ error: "Only completed jobs can be deleted." }, { status: 409 });
-      const deleteQuery = new URLSearchParams({ id: `eq.${enquiryId}`, assigned_to: `eq.${staff.profile.id}`, status: "eq.done" });
-      let deleteResponse = await dbRequest(`${base}?${deleteQuery}`, staff.accessToken, config.anonKey, { method: "DELETE" });
-      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-      if (!deleteResponse.ok && (deleteResponse.status === 401 || deleteResponse.status === 403) && serviceKey) {
-        deleteResponse = await dbRequest(`${base}?${deleteQuery}`, serviceKey, serviceKey, { method: "DELETE" });
-      }
-      if (!deleteResponse.ok) return NextResponse.json({ error: "The job details could not be deleted. Refresh the page and try again." }, { status: deleteResponse.status === 401 ? 401 : 409 });
-      const deletedRows = (await deleteResponse.json()) as unknown[];
-      if (!deletedRows.length) return NextResponse.json({ error: "The job changed. Refresh the page and try again." }, { status: 409 });
-      return NextResponse.json({ ok: true });
+      return deleteEnquiryRecord(base, new URLSearchParams({ id: `eq.${enquiryId}`, assigned_to: `eq.${staff.profile.id}`, status: "eq.done" }), staff.accessToken, config.anonKey);
     }
     if (action === "decline" && current.status === "assigned") patch = { status: "reassignment_needed", assigned_to: null };
     else if (action === "accept" && current.status === "assigned") patch = { status: "confirmed" };
     else if (action !== "advance") return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
     else {
-      const nextByStatus: Record<string, string> = { confirmed: "on_the_way", on_the_way: "working", working: "done" };
+      const nextByStatus: Record<string, string> = { confirmed: "on_the_way", on_the_way: "on_site", on_site: "working", working: "done" };
       if (values.nextStatus !== nextByStatus[current.status]) return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
       patch = { status: nextByStatus[current.status] };
     }
@@ -80,8 +91,7 @@ export async function POST(request: Request) {
   const rows = (await response.json()) as unknown[];
   if (!rows.length) return NextResponse.json({ error: "The request changed. Refresh the page and try again." }, { status: 409 });
   const smsMessage = typeof patch.status === "string" ? customerStatusSms(current.code, patch.status) : null;
-  const smsStatus = smsMessage
-    ? await sendCustomerSms({ phone: current.phone, consent: current.sms_consent, message: smsMessage })
-    : "not_consented";
+  if (!smsMessage) return NextResponse.json({ ok: true });
+  const smsStatus = await sendCustomerSms({ phone: current.phone, consent: current.sms_consent, message: smsMessage });
   return NextResponse.json({ ok: true, smsStatus });
 }

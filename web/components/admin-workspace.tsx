@@ -6,7 +6,7 @@ import { StaffActions, TechnicianProfiles, type AdminView, type StaffJob, type S
 const adminSections: { id: AdminView; title: string; description: string }[] = [
   { id: "add-technician", title: "Add Technician", description: "Create a technician account and update the team." },
   { id: "technicians", title: "Technician", description: "View and edit technician profiles." },
-  { id: "client-requests", title: "Client Requests", description: "Review new requests and accept or delete them." },
+  { id: "client-requests", title: "Client Requests", description: "Review new requests, reassign declined jobs, or delete them." },
   { id: "assigned-requests", title: "Assigned Requests", description: "Assign accepted requests and follow job progress." },
 ];
 
@@ -19,13 +19,13 @@ function SectionIcon({ id }: { id: AdminView }) {
 
 export function AdminWorkspace({ jobs, technicians }: { jobs: StaffJob[]; technicians: StaffTechnician[] }) {
   const [selected, setSelected] = useState<AdminView | null>(null);
-  const newRequests = jobs.filter((job) => job.status === "new").length;
-  const assignedRequests = jobs.filter((job) => job.status !== "new" && job.status !== "deleted").length;
+  const clientRequests = jobs.filter((job) => job.status === "new" || job.status === "reassignment_needed").length;
+  const assignedRequests = jobs.filter((job) => job.status !== "new" && job.status !== "reassignment_needed" && job.status !== "deleted").length;
 
   return <>
     <nav className="admin-section-grid" aria-label="Admin tools">
       {adminSections.map((section) => {
-        const count = section.id === "add-technician" ? technicians.filter((technician) => technician.active).length : section.id === "technicians" ? technicians.length : section.id === "client-requests" ? newRequests : assignedRequests;
+        const count = section.id === "add-technician" ? technicians.filter((technician) => technician.active).length : section.id === "technicians" ? technicians.length : section.id === "client-requests" ? clientRequests : assignedRequests;
         const countLabel = section.id === "add-technician" || section.id === "technicians" ? "technicians" : "requests";
         return <button className={`admin-section-card${selected === section.id ? " is-active" : ""}`} key={section.id} type="button" aria-pressed={selected === section.id} aria-controls="admin-section-content" onClick={() => setSelected(section.id)}>
           <span className="admin-section-card__icon"><SectionIcon id={section.id} /></span>
