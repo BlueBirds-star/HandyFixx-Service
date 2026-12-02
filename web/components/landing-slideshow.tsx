@@ -14,7 +14,7 @@ export function LandingSlideshow() {
     if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setIncoming((current) => current ?? (active + 1) % serviceImages.length);
-    }, 6000);
+    }, 3000);
     return () => window.clearInterval(timer);
   }, [active, incoming, playing]);
 
