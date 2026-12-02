@@ -40,7 +40,7 @@ async function TrackingSearch({ searchParams }: TrackPageProps) {
 export default function TrackPage({ searchParams }: TrackPageProps) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader variant="theme-only" hideBrandName />
     <Suspense fallback={<main className="tracking-page section-wrap"><TrackingLookupForm /></main>}>
       <TrackingSearch searchParams={searchParams} />
     </Suspense>

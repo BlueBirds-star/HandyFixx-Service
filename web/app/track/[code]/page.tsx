@@ -18,7 +18,7 @@ async function TrackedRequest({ params }: TrackedRequestPageProps) {
 export default function TrackedRequestPage({ params }: TrackedRequestPageProps) {
   return (
     <>
-    <SiteHeader />
+    <SiteHeader variant="theme-only" hideBrandName />
     <main className="tracking-page section-wrap">
       <Link className="tracking-home-link" href="/">← Back to HandyFix</Link>
       <Suspense fallback={<section className="tracking-card" role="status">Loading your request…</section>}>
