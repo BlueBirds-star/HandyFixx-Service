@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const values = parsed.value as Record<string, unknown>;
   const code = typeof values.code === "string" ? values.code.trim().toUpperCase() : "";
   const action = values.action;
-  if (!codePattern.test(code) || (action !== "approve" && action !== "more_work")) {
+  if (!codePattern.test(code) || action !== "approve") {
     return NextResponse.json({ error: "Please check your response and try again." }, { status: 400 });
   }
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (!current) return NextResponse.json({ error: "We couldn’t find a request with that tracking code." }, { status: 404 });
   if (current.status !== "approval_pending") return NextResponse.json({ error: "This request is no longer waiting for approval. Refresh the page." }, { status: 409 });
 
-  const nextStatus = action === "approve" ? "done" : "working";
+  const nextStatus = "done";
   const updateQuery = new URLSearchParams({ id: `eq.${current.id}`, status: "eq.approval_pending" });
   const updateResponse = await fetch(`${base}?${updateQuery}`, {
     method: "PATCH",

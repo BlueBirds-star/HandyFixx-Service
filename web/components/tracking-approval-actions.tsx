@@ -8,14 +8,14 @@ export function TrackingApprovalActions({ code }: { code: string }) {
   const [error, setError] = useState("");
   const router = useRouter();
 
-  async function respond(action: "approve" | "more_work") {
-    setBusy(action);
+  async function approve() {
+    setBusy("approve");
     setError("");
     try {
       const response = await fetch("/api/tracking/completion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, action }),
+        body: JSON.stringify({ code, action: "approve" }),
       });
       const result = (await response.json()) as { error?: string };
       if (!response.ok) {
@@ -33,14 +33,11 @@ export function TrackingApprovalActions({ code }: { code: string }) {
   return <section className="tracking-card tracking-approval" aria-labelledby="tracking-approval-title">
     <p className="eyebrow">Your approval</p>
     <h2 id="tracking-approval-title">Review the completed work</h2>
-    <p>Your technician says the job is complete. Approve it to let them mark the job done, or request more work.</p>
+    <p>Your technician says the job is complete. Approve it to mark the job done.</p>
     {error && <p className="enquiry-form__error" role="alert">{error}</p>}
     <div className="tracking-approval__actions">
-      <button className="button button--primary" type="button" disabled={Boolean(busy)} onClick={() => void respond("approve")}>
+      <button className="button button--primary" type="button" disabled={Boolean(busy)} onClick={() => void approve()}>
         {busy === "approve" ? "Saving…" : "Approve completion"}
-      </button>
-      <button className="button button--quiet" type="button" disabled={Boolean(busy)} onClick={() => void respond("more_work")}>
-        {busy === "more_work" ? "Saving…" : "Request more work"}
       </button>
     </div>
   </section>;
