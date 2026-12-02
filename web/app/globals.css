@@ -744,7 +744,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a,
   .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle { width: 36px; min-width: 36px; min-height: 36px; padding: 0; flex: 0 0 36px; display: inline-flex; align-items: center; justify-content: center; gap: 0; font-size: 0; }
   .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a svg { width: 18px; height: 18px; }
-  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links span,
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > a > span,
   .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle > span:not(.theme-toggle__icon) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
   .site-sticky-header:not(.site-sticky-header--theme-only) .theme-toggle__icon { font-size: 17px; }
   .site-sticky-header--hide-mobile-brand-name .brand__name { display: none; }
