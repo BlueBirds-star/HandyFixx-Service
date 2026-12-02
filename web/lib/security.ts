@@ -62,7 +62,13 @@ export async function consumeRateLimit(
 ): Promise<RateLimitResult> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return "unavailable";
+  if (!url || !serviceKey) {
+    console.error("Rate limit unavailable: missing Supabase server configuration.", {
+      hasSupabaseUrl: Boolean(url),
+      hasServiceRoleKey: Boolean(serviceKey),
+    });
+    return "unavailable";
+  }
 
   const addressHash = createHmac("sha256", serviceKey)
     .update(clientAddress(headers))
@@ -83,9 +89,14 @@ export async function consumeRateLimit(
       }),
       cache: "no-store",
     });
-    if (!response.ok) return "unavailable";
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error("Rate limit RPC failed.", { status: response.status, detail: detail.slice(0, 300) });
+      return "unavailable";
+    }
     return (await response.json()) === true ? "allowed" : "limited";
-  } catch {
+  } catch (issue) {
+    console.error("Rate limit RPC request failed.", issue instanceof Error ? issue.message : "Unknown error");
     return "unavailable";
   }
 }
