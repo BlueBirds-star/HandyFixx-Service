@@ -4,6 +4,31 @@ import { createHmac } from "node:crypto";
 
 type JsonReadResult = { ok: true; value: unknown } | { ok: false };
 type RateLimitResult = "allowed" | "limited" | "unavailable";
+const localRateLimitCounters = new Map<string, { windowStartedAt: number; hits: number }>();
+
+function consumeLocalRateLimit(bucket: string, addressHash: string, limit: number, windowSeconds: number): RateLimitResult {
+  const windowMs = windowSeconds * 1000;
+  const windowStartedAt = Math.floor(Date.now() / windowMs) * windowMs;
+  const key = `${bucket}:${addressHash}`;
+  const previous = localRateLimitCounters.get(key);
+  const hits = previous?.windowStartedAt === windowStartedAt ? previous.hits + 1 : 1;
+  localRateLimitCounters.set(key, { windowStartedAt, hits });
+
+  if (localRateLimitCounters.size > 5_000) {
+    for (const [entryKey, entry] of localRateLimitCounters) {
+      if (entry.windowStartedAt !== windowStartedAt) localRateLimitCounters.delete(entryKey);
+    }
+    if (localRateLimitCounters.size > 5_000) {
+      let excess = localRateLimitCounters.size - 4_000;
+      for (const entryKey of localRateLimitCounters.keys()) {
+        localRateLimitCounters.delete(entryKey);
+        excess -= 1;
+        if (excess === 0) break;
+      }
+    }
+  }
+  return hits <= limit ? "allowed" : "limited";
+}
 
 export async function readJsonBody(request: Request, maxBytes = 16_384): Promise<JsonReadResult> {
   const declaredLength = Number(request.headers.get("content-length"));
@@ -62,7 +87,7 @@ export async function consumeRateLimit(
 ): Promise<RateLimitResult> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
+  if (!serviceKey) {
     console.error("Rate limit unavailable: missing Supabase server configuration.", {
       hasSupabaseUrl: Boolean(url),
       hasServiceRoleKey: Boolean(serviceKey),
@@ -73,6 +98,13 @@ export async function consumeRateLimit(
   const addressHash = createHmac("sha256", serviceKey)
     .update(clientAddress(headers))
     .digest("hex");
+  if (!url) {
+    console.error("Rate limit unavailable: missing Supabase server configuration.", {
+      hasSupabaseUrl: Boolean(url),
+      hasServiceRoleKey: Boolean(serviceKey),
+    });
+    return consumeLocalRateLimit(bucket, addressHash, limit, windowSeconds);
+  }
   try {
     const response = await fetch(`${url}/rest/v1/rpc/consume_api_rate_limit`, {
       method: "POST",
@@ -92,11 +124,11 @@ export async function consumeRateLimit(
     if (!response.ok) {
       const detail = await response.text();
       console.error("Rate limit RPC failed.", { status: response.status, detail: detail.slice(0, 300) });
-      return "unavailable";
+      return consumeLocalRateLimit(bucket, addressHash, limit, windowSeconds);
     }
     return (await response.json()) === true ? "allowed" : "limited";
   } catch (issue) {
     console.error("Rate limit RPC request failed.", issue instanceof Error ? issue.message : "Unknown error");
-    return "unavailable";
+    return consumeLocalRateLimit(bucket, addressHash, limit, windowSeconds);
   }
 }
