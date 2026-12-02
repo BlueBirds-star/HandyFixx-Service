@@ -812,3 +812,17 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .site-sticky-header:not(.site-sticky-header--theme-only) .header-actions { gap: 4px; }
   .site-sticky-header--theme-only .theme-toggle { min-height: 40px; padding-inline: 9px; }
 }
+
+/* Keep all bordered photos and the map frame square-cornered at every size. */
+.hero__background-image,
+.service-card__image,
+.service-card__image img,
+.gallery-item,
+.gallery-item img,
+.gallery-lightbox__media img,
+.location-map__surface,
+.location-map__iframe {
+  border-radius: 0 !important;
+}
+
+.service-card { border-radius: 0 0 10px 10px; }
