@@ -19,9 +19,7 @@ const configuredSiteUrl =
   process.env.VERCEL_URL;
 const metadataBase = configuredSiteUrl
   ? new URL(configuredSiteUrl.includes("://") ? configuredSiteUrl : `https://${configuredSiteUrl}`)
-  : process.env.NODE_ENV === "development"
-    ? new URL("http://localhost:3000")
-    : undefined;
+  : new URL("https://handy-fixx-service.vercel.app");
 
 export const metadata: Metadata = {
   title: "HandyFix Services",
@@ -34,9 +32,13 @@ export const metadata: Metadata = {
       "Trusted electrical and plumbing repairs in Benin City. Request a visit and track your job with HandyFix Services.",
     type: "website",
     siteName: "HandyFix Services",
+    url: "/",
     images: [
       {
-        url: "/images/hero-bg.jpg",
+        url: "/images/handyfix-share-preview.jpg?v=20261202",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
         alt: "HandyFix technicians providing electrical and plumbing services in Benin City",
       },
     ],
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
     title: "HandyFix Services | Home repairs in Benin City",
     description:
       "Trusted electrical and plumbing repairs in Benin City. Request a visit and track your job with HandyFix Services.",
-    images: ["/images/hero-bg.jpg"],
+    images: ["/images/handyfix-share-preview.jpg?v=20261202"],
   },
 };
 
