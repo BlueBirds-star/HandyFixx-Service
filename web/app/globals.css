@@ -927,6 +927,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 
 @media (max-width: 760px) {
   .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > .header-quick-link--track { display: none; }
+  .site-sticky-header:not(.site-sticky-header--theme-only) .header-main-links > .header-whatsapp { display: none; }
   .request-page__track-link { width: fit-content; min-height: 42px; margin-top: 8px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #0e7490; border-radius: 5px; background: #0e7490; color: #fff; font-size: 14px; font-weight: 750; text-decoration: none; }
   .request-page__track-link:hover { color: #fff; filter: brightness(.94); }
   .request-page__track-link:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
