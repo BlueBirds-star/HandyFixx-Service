@@ -78,7 +78,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       const actionMessage = body.action === "accept"
         ? "Request accepted. The customer can see the update on their tracking page."
         : body.action === "unassign"
-          ? "Technician unassigned. The request is back with the admin for reassignment."
+          ? "Request returned to Client Requests for reassignment."
         : body.action === "assign"
           ? "Technician assigned. The request is now in Assigned Requests."
         : body.action === "decline"
@@ -170,7 +170,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
       return <button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "advance", enquiryId: job.id, nextStatus: status })}>{busy === job.id ? "Saving…" : label[status]}</button>;
     }
     if (job.status === "new") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept request</button><button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline request</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>Delete request</button></div>;
-    if (job.status === "assigned") return <button className="button button--quiet" disabled={busy === job.id} onClick={() => void act(job.id, { action: "unassign", enquiryId: job.id })}>{busy === job.id ? "Saving…" : "Return to admin for reassignment"}</button>;
+    if (job.assigned_to && ["assigned", "confirmed", "on_the_way", "on_site", "working"].includes(job.status)) return <button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "unassign", enquiryId: job.id })}>{busy === job.id ? "Saving…" : "Return to admin for reassignment"}</button>;
     if (job.status === "accepted" || job.status === "reassignment_needed") {
       if (job.status === "reassignment_needed" && deleteConfirmationId === job.id) {
         return renderDeleteConfirmation(job, "This permanently removes the declined job details from HandyFix.");

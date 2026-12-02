@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     else if (action === "delete" && current.status === "reassignment_needed") {
       return deleteEnquiryRecord(base, new URLSearchParams({ id: `eq.${enquiryId}`, status: "eq.reassignment_needed" }), staff.accessToken, config.anonKey);
     }
-    else if (action === "unassign" && current.status === "assigned") patch = { status: "reassignment_needed", assigned_to: null };
+    else if (action === "unassign" && current.assigned_to && ["assigned", "confirmed", "on_the_way", "on_site", "working"].includes(current.status)) patch = { status: "reassignment_needed", assigned_to: null };
     else if (action === "assign" && ["accepted", "reassignment_needed"].includes(current.status) && isId(values.technicianId)) {
       const profileQuery = new URLSearchParams({ select: "id,skill,active,role", id: `eq.${values.technicianId}`, limit: "1" });
       const profileResponse = await fetch(`${config.url}/rest/v1/profiles?${profileQuery}`, { headers, cache: "no-store" });
