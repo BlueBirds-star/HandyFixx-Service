@@ -6,9 +6,9 @@ import { useEffect, useRef } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { contact, emergencyCopy } from "@/content/site";
 
-type SiteHeaderProps = { variant?: "full" | "theme-only"; hideBrandNameOnMobile?: boolean; hideEmergencyBar?: boolean };
+type SiteHeaderProps = { variant?: "full" | "theme-only"; hideBrandNameOnMobile?: boolean; hideBrandName?: boolean; hideEmergencyBar?: boolean };
 
-export function SiteHeader({ variant = "full", hideBrandNameOnMobile = false, hideEmergencyBar = false }: SiteHeaderProps) {
+export function SiteHeader({ variant = "full", hideBrandNameOnMobile = false, hideBrandName = false, hideEmergencyBar = false }: SiteHeaderProps) {
   const themeOnly = variant === "theme-only";
   const headerRef = useRef<HTMLElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function SiteHeader({ variant = "full", hideBrandNameOnMobile = false, hi
 
   return (
     <>
-    <header ref={headerRef} className={"site-sticky-header" + (themeOnly ? " site-sticky-header--theme-only" : "") + (hideBrandNameOnMobile ? " site-sticky-header--hide-mobile-brand-name" : "")}>
+    <header ref={headerRef} className={"site-sticky-header" + (themeOnly ? " site-sticky-header--theme-only" : "") + (hideBrandNameOnMobile ? " site-sticky-header--hide-mobile-brand-name" : "") + (hideBrandName ? " site-sticky-header--hide-brand-name" : "")}>
       <div className="site-header">
         {themeOnly ? (
           <>
