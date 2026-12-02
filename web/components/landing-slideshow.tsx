@@ -82,10 +82,6 @@ export function LandingSlideshow() {
           <p>{shownImage.alt}</p>
           <span>{shownIndex + 1} / {serviceImages.length}</span>
         </div>
-        <div className="landing-slideshow__arrows">
-          <button type="button" onClick={() => show(-1)} aria-label="Previous photo">‹</button>
-          <button type="button" onClick={() => show(1)} aria-label="Next photo">›</button>
-        </div>
       </div>
       <div className="landing-slideshow__controls">
         <button type="button" onClick={() => setPlaying((value) => !value)} aria-label={playing ? "Pause slideshow" : "Play slideshow"}>
