@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { GalleryLightbox } from "@/components/gallery-lightbox";
+import { LandingSlideshow } from "@/components/landing-slideshow";
 import { LocationMap } from "@/components/location-map";
 import { IntroVideoGate } from "@/components/intro-video-gate";
 import { BotpressEmbed } from "@/components/botpress-embed";
@@ -17,7 +17,7 @@ export default function Home() {
         <div className="hero__background absolute inset-0 -z-10" aria-hidden="true">
           <picture className="hero__picture">
             <source
-              media="(max-width: 767px) and (orientation: portrait)"
+              media="(max-width: 767px) and (orientation: portrait) and (pointer: coarse)"
               srcSet="/images/hero-bg-portrait.webp"
               type="image/webp"
             />
@@ -74,7 +74,7 @@ export default function Home() {
 
       <section className="section section-wrap gallery-section">
         <div className="section-heading"><p className="eyebrow">A look at the work</p><h2>Care for the details</h2></div>
-        <GalleryLightbox />
+        <LandingSlideshow />
       </section>
 
       <section className="faq-section">
