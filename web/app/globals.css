@@ -343,6 +343,7 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .tracking-technician-contact h2 { font-size: 16px; }
 .tracking-technician-contact p { margin: 0; font-size: 15px; font-weight: 750; }
 .tracking-technician-contact a { width: fit-content; color: var(--accent-text); font-size: 15px; font-weight: 750; text-underline-offset: 3px; }
+.tracking-technician-contact__note { color: var(--muted); font-size: 13px; }
 .tracking-timeline { margin: 22px 0 0; padding: 0; list-style: none; }
 .tracking-timeline__item { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding-bottom: 24px; }
 .tracking-timeline__item:not(:last-child)::after { position: absolute; top: 18px; bottom: 0; left: 7px; width: 2px; content: ""; background: var(--border); }
@@ -412,12 +413,13 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .technician-profile__heading-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .technician-profile__delete-button { padding: 8px 4px; border: 0; background: transparent; color: #b42318; font: inherit; font-size: 13px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .technician-profile__delete-button:focus-visible { outline: 3px solid #b42318; outline-offset: 3px; border-radius: 3px; }
-.technician-profile__delete-confirmation { margin-top: 16px; padding: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; border: 1px solid #fecaca; border-radius: 7px; background: #fff7f7; }
-.technician-profile__delete-confirmation > div { min-width: min(100%, 230px); flex: 1; }
-.technician-profile__delete-confirmation strong { color: #991b1b; font-size: 13px; }
-.technician-profile__delete-confirmation p { margin: 5px 0 0; color: #7f1d1d; font-size: 12px; line-height: 1.5; }
-.dark .technician-profile__delete-confirmation { border-color: #7f1d1d; background: #2b171b; }
-.dark .technician-profile__delete-confirmation strong, .dark .technician-profile__delete-confirmation p { color: #fecaca; }
+.technician-profile__delete-confirmation, .staff-job__delete-confirmation { margin-top: 16px; padding: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; border: 1px solid #fecaca; border-radius: 7px; background: #fff7f7; }
+.staff-job__delete-confirmation { margin-top: 0; width: 100%; }
+.technician-profile__delete-confirmation > div, .staff-job__delete-confirmation > div { min-width: min(100%, 230px); flex: 1; }
+.technician-profile__delete-confirmation strong, .staff-job__delete-confirmation strong { color: #991b1b; font-size: 13px; }
+.technician-profile__delete-confirmation p, .staff-job__delete-confirmation p { margin: 5px 0 0; color: #7f1d1d; font-size: 12px; line-height: 1.5; }
+.dark .technician-profile__delete-confirmation, .dark .staff-job__delete-confirmation { border-color: #7f1d1d; background: #2b171b; }
+.dark .technician-profile__delete-confirmation strong, .dark .technician-profile__delete-confirmation p, .dark .staff-job__delete-confirmation strong, .dark .staff-job__delete-confirmation p { color: #fecaca; }
 .dark .technician-profile__delete-button, .dark .staff-text-button--danger, .dark .staff-recovery-result .staff-error { color: #fca5a5; }
 .technician-profile__form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
 .technician-profile__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
@@ -666,8 +668,8 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
   .technician-profile__heading .status-badge { order: 1; }
   .technician-profile__heading-actions { width: 100%; margin-left: 0; }
   .technician-profile__heading-actions .button { flex: 1; }
-  .technician-profile__delete-confirmation { align-items: stretch; flex-direction: column; }
-  .technician-profile__delete-confirmation .button { width: 100%; }
+  .technician-profile__delete-confirmation, .staff-job__delete-confirmation { align-items: stretch; flex-direction: column; }
+  .technician-profile__delete-confirmation .button, .staff-job__delete-confirmation .button { width: 100%; }
   .site-header { min-height: 0; padding-block: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .brand__full-logo, .site-sticky-header--theme-only .staff-header-brand .brand__full-logo { width: 132px; height: 88px; }
   .header-actions { width: 100%; justify-content: space-between; gap: 8px; }

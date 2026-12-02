@@ -49,8 +49,9 @@ export async function TrackingResult({ code }: { code: string }) {
   }
 
   const { enquiry } = result;
-  const hasTechnicianContact = Boolean(enquiry.technician_name && enquiry.technician_phone);
-  const technicianPhoneHref = enquiry.technician_phone?.replace(/[^+\d]/g, "");
+  const rawPhoneHref = enquiry.technician_phone?.replace(/[^+\d]/g, "");
+  const technicianPhoneHref = rawPhoneHref && /\d/.test(rawPhoneHref) ? rawPhoneHref : null;
+  const hasTechnicianContact = Boolean(enquiry.technician_name || technicianPhoneHref);
   return (
     <div className="tracking-stack">
       <TrackingLiveRefresh />
@@ -66,10 +67,14 @@ export async function TrackingResult({ code }: { code: string }) {
           <div><dt>Service</dt><dd>{enquiry.service}</dd></div>
           <div><dt>Submitted</dt><dd>{formatDate(enquiry.created_at)}</dd></div>
         </dl>
-        {hasTechnicianContact && technicianPhoneHref && <section className="tracking-technician-contact" aria-label="Technician contact">
-          <h2>Technician contact</h2>
-          <p>{enquiry.technician_name}</p>
-          <a href={`tel:${technicianPhoneHref}`}>{enquiry.technician_phone}</a>
+        {hasTechnicianContact && <section className="tracking-technician-contact" aria-label="Technician handling your job">
+          <h2>Technician handling your job</h2>
+          {enquiry.technician_name && <p>{enquiry.technician_name}</p>}
+          {technicianPhoneHref && enquiry.technician_phone ? (
+            <a href={`tel:${technicianPhoneHref}`}>{enquiry.technician_phone}</a>
+          ) : (
+            <span className="tracking-technician-contact__note">Phone number unavailable</span>
+          )}
         </section>}
       </section>
 

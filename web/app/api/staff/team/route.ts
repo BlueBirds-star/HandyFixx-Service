@@ -68,8 +68,20 @@ export async function PUT(request: Request) {
   const phone = typeof values.phone === "string" ? values.phone.trim() : "";
   const skill = values.skill;
   const active = values.active;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(technicianId) || fullName.length < 1 || fullName.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || address.length < 1 || address.length > 500 || !/^[+0-9() .-]{7,30}$/.test(phone) || !["plumbing", "electrical", "both"].includes(String(skill)) || typeof active !== "boolean") {
-    return NextResponse.json({ error: "Enter a valid name, email, address, phone number, service skill and account status." }, { status: 400 });
+  const rawPassword = values.password;
+  const hasPasswordUpdate = typeof rawPassword === "string" && rawPassword.length > 0;
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(technicianId) ||
+    fullName.length < 1 || fullName.length > 120 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+    address.length < 1 || address.length > 500 ||
+    !/^[+0-9() .-]{7,30}$/.test(phone) ||
+    !["plumbing", "electrical", "both"].includes(String(skill)) ||
+    typeof active !== "boolean" ||
+    (rawPassword !== undefined && rawPassword !== null && typeof rawPassword !== "string") ||
+    (hasPasswordUpdate && (rawPassword.length < 10 || rawPassword.length > 128))
+  ) {
+    return NextResponse.json({ error: "Enter a valid name, email, address, phone number, service skill, account status and optional 10-character password." }, { status: 400 });
   }
 
   const serviceHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
@@ -105,11 +117,18 @@ export async function PUT(request: Request) {
     if (!savedProfiles.length) return NextResponse.json({ error: "The technician could not be found." }, { status: 404 });
 
     let authUpdate: Response | null = null;
+    const authPayload: Record<string, unknown> = {
+      email,
+      email_confirm: true,
+      user_metadata: { ...(authUser.user_metadata ?? {}), full_name: fullName },
+    };
+    if (hasPasswordUpdate) authPayload.password = rawPassword;
+
     try {
       authUpdate = await fetch(`${config.url}/auth/v1/admin/users/${technicianId}`, {
         method: "PUT",
         headers: { ...serviceHeaders, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, email_confirm: true, user_metadata: { ...(authUser.user_metadata ?? {}), full_name: fullName } }),
+        body: JSON.stringify(authPayload),
         cache: "no-store",
       });
     } catch { /* The profile is restored below when Auth could not confirm the update. */ }
@@ -120,7 +139,11 @@ export async function PUT(request: Request) {
         body: JSON.stringify({ full_name: currentProfile.full_name, address: currentProfile.address, phone: currentProfile.phone, skill: currentProfile.skill, active: currentProfile.active }),
         cache: "no-store",
       });
-      return NextResponse.json({ error: rollback.ok ? "The login email could not be updated, so the profile changes were canceled." : "The login email could not be updated and the profile could not be fully restored. Please review the technician account." }, { status: 502 });
+      return NextResponse.json({
+        error: rollback.ok
+          ? (hasPasswordUpdate ? "The login email or password could not be updated, so the profile changes were canceled." : "The login email could not be updated, so the profile changes were canceled.")
+          : (hasPasswordUpdate ? "The login email or password could not be updated and the profile could not be fully restored. Please review the technician account." : "The login email could not be updated and the profile could not be fully restored. Please review the technician account."),
+      }, { status: 502 });
     }
 
     return NextResponse.json({ ok: true });

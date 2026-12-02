@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CustomerSmsStatus } from "@/lib/customer-sms";
 
-export function PasswordField({ name, autoComplete, minLength, maxLength }: { name: string; autoComplete: string; minLength?: number; maxLength?: number }) {
+export function PasswordField({ name, autoComplete, minLength, maxLength, required = true, placeholder }: { name: string; autoComplete: string; minLength?: number; maxLength?: number; required?: boolean; placeholder?: string }) {
   const [visible, setVisible] = useState(false);
 
   return <span className="password-field">
-    <input name={name} type={visible ? "text" : "password"} required autoComplete={autoComplete} minLength={minLength} maxLength={maxLength} />
+    <input name={name} type={visible ? "text" : "password"} required={required} autoComplete={autoComplete} minLength={minLength} maxLength={maxLength} placeholder={placeholder} />
     <button className="password-field__toggle" type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible((current) => !current)}>
       {visible ? "Hide" : "Show"}
     </button>
@@ -58,6 +58,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
   const [deletedRequestIds, setDeletedRequestIds] = useState<Set<string>>(() => new Set());
   const router = useRouter();
 
@@ -72,7 +73,7 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
         : body.action === "decline"
           ? "Request returned to the admin for reassignment."
         : body.action === "delete"
-          ? "Request deleted and removed from the client request dashboard."
+          ? (role === "technician" ? "Completed job details deleted." : "Request deleted and removed from the client request dashboard.")
           : "Saved. The request timeline has been updated.";
       const smsMessage = result.smsStatus === "submitted"
         ? " The update was submitted to the SMS provider."
@@ -82,7 +83,10 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
             ? " The customer did not opt in to SMS; the update is on the tracking page."
             : "";
       setMessage(actionMessage + smsMessage);
-      if (body.action === "delete") setDeletedRequestIds((current) => new Set(current).add(key));
+      if (body.action === "delete") {
+        setDeleteConfirmationId(null);
+        setDeletedRequestIds((current) => new Set(current).add(key));
+      }
       router.refresh();
     }
     catch (issue) { setError(issue instanceof Error ? issue.message : "The update could not be saved."); }
@@ -103,6 +107,16 @@ export function StaffActions({ role, jobs, technicians, adminView }: { role: "ad
   function actionsFor(job: StaffJob) {
     if (role === "technician") {
       if (job.status === "assigned") return <div className="staff-job__actions"><button className="button button--primary" disabled={busy === job.id} onClick={() => void act(job.id, { action: "accept", enquiryId: job.id })}>Accept job</button><button className="staff-text-button staff-text-button--danger" disabled={busy === job.id} onClick={() => void act(job.id, { action: "decline", enquiryId: job.id })}>Decline job</button></div>;
+      if (job.status === "done") {
+        if (deleteConfirmationId === job.id) {
+          return <div className="staff-job__delete-confirmation" role="group" aria-label={`Confirm deletion of job ${job.code}`}>
+            <div><strong>Delete job details for {job.code}?</strong><p>This permanently removes the completed job details from HandyFix.</p></div>
+            <button className="button button--danger" type="button" disabled={busy === job.id} onClick={() => void act(job.id, { action: "delete", enquiryId: job.id })}>{busy === job.id ? "Deleting…" : "Confirm delete"}</button>
+            <button className="button button--quiet" type="button" disabled={busy === job.id} onClick={() => setDeleteConfirmationId(null)}>Cancel</button>
+          </div>;
+        }
+        return <div className="staff-job__actions"><span className="staff-muted">Job marked complete.</span><button className="staff-text-button staff-text-button--danger" type="button" disabled={busy === job.id} onClick={() => { setError(""); setMessage(""); setDeleteConfirmationId(job.id); }}>Delete job details</button></div>;
+      }
       const next: Record<string, string> = { assigned: "confirmed", confirmed: "on_the_way", on_the_way: "working", working: "done" };
       const status = next[job.status];
       if (!status) return <p className="staff-muted">No action needed for this request.</p>;
@@ -166,6 +180,12 @@ export function TechnicianProfiles({ technicians }: { technicians: StaffTechnici
   async function saveProfile(event: FormEvent<HTMLFormElement>, technicianId: string) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
     const values = new FormData(event.currentTarget);
+    const password = String(values.get("password") ?? "");
+    if (password.length > 0 && (password.length < 10 || password.length > 128)) {
+      setError("Enter a new password with 10 to 128 characters, or leave it blank to keep the current password.");
+      setBusy(false);
+      return;
+    }
     try {
       const response = await fetch("/api/staff/team", {
         method: "PUT",
@@ -178,11 +198,13 @@ export function TechnicianProfiles({ technicians }: { technicians: StaffTechnici
           phone: String(values.get("phone") ?? ""),
           skill: String(values.get("skill") ?? ""),
           active: values.get("active") === "true",
+          ...(password ? { password } : {}),
         }),
       });
       const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error ?? "The technician profile could not be saved.");
-      setMessage("Technician profile updated."); setEditingId(null); router.refresh();
+      setMessage(password ? "Technician profile and password updated." : "Technician profile updated.");
+      setEditingId(null); router.refresh();
     } catch (issue) { setError(issue instanceof Error ? issue.message : "The technician profile could not be saved."); }
     finally { setBusy(false); }
   }
@@ -216,6 +238,7 @@ export function TechnicianProfiles({ technicians }: { technicians: StaffTechnici
         <label>Phone number<input name="phone" type="tel" required minLength={7} maxLength={30} pattern="[+0-9() .-]{7,30}" title="Use 7 to 30 digits, spaces, or common phone punctuation." defaultValue={tech.phone} autoComplete="tel" /></label>
         <label>Service skill<select name="skill" required defaultValue={tech.skill}><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="both">Both services</option></select></label>
         <label>Account status<select name="active" required defaultValue={tech.active ? "true" : "false"}><option value="true">Active</option><option value="false">Inactive</option></select></label>
+        <label>New password (optional)<PasswordField name="password" autoComplete="new-password" minLength={10} maxLength={128} required={false} placeholder="Leave blank to keep current password" /></label>
         <div className="technician-profile__actions"><button className="button button--primary" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button><button className="button button--quiet" type="button" disabled={busy} onClick={() => setEditingId(null)}>Cancel</button></div>
       </form>}
     </article>)}</div> : <div className="staff-empty"><h2>No technicians yet</h2><p>Accounts you add will appear here for profile updates.</p></div>}

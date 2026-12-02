@@ -12,6 +12,10 @@ The additive migration `migrations/20261204000000_customer_sms_consent.sql` stor
 
 The additive migration `migrations/20261205000000_request_job_description.sql` stores the required job description with each request and updates the public request submission function. Apply it before submitting requests with the new description field.
 
+The additive migration `migrations/20261209000000_technician_delete_done_job.sql` allows technicians to delete their own completed (`done`) job records and cascading timeline updates.
+
+The additive migrations `migrations/20261206000000_customer_technician_contact.sql` and `migrations/20261210000000_tracking_technician_contact.sql` store technician phone numbers and expose the assigned technician's name and phone number on the customer's tracking page while the job is assigned or in progress.
+
 Customer SMS is sent through Termii's transactional DND route. Set `TERMII_API_BASE_URL`, `TERMII_API_KEY`, and `TERMII_SENDER_ID` as server-only variables in local `.env.local` and the hosting environment. Use the exact account-specific base URL shown in the Termii dashboard and a registered 3–11 character sender ID. Termii requires DND transactional route activation for an account; request activation from Termii support before expecting delivery. SMS service updates are sent only for requests with recorded consent.
 
 ## Before applying

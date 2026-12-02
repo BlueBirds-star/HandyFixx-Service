@@ -26,6 +26,8 @@ export type LookupResult =
   | { kind: "unavailable" };
 
 const codePattern = /^HF-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{7}$/;
+const phonePattern = /^[+0-9() .-]{7,30}$/;
+const activeTechnicianStatuses = new Set(["assigned", "confirmed", "on_the_way", "working"]);
 const statuses = new Set(["new", "accepted", "assigned", "confirmed", "reassignment_needed", "on_the_way", "working", "done", "declined", "deleted"]);
 
 function isTimestamp(value: unknown): value is string {
@@ -69,6 +71,42 @@ function parseEnquiry(value: unknown): TrackingEnquiry | null {
   };
 }
 
+async function fetchAssignedTechnicianContact(
+  baseUrl: string,
+  serviceKey: string,
+  code: string
+): Promise<{ technicianName: string | null; technicianPhone: string | null }> {
+  const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
+  try {
+    const enquiryQuery = new URLSearchParams({ select: "assigned_to", code: `eq.${code}`, limit: "1" });
+    const enquiryResponse = await fetch(`${baseUrl}/rest/v1/enquiries?${enquiryQuery}`, { headers, cache: "no-store" });
+    if (!enquiryResponse.ok) return { technicianName: null, technicianPhone: null };
+    const enquiryRows = (await enquiryResponse.json()) as { assigned_to?: unknown }[];
+    const assignedTo = enquiryRows[0]?.assigned_to;
+    if (typeof assignedTo !== "string" || !assignedTo) return { technicianName: null, technicianPhone: null };
+
+    const profileQuery = new URLSearchParams({
+      select: "full_name,phone",
+      id: `eq.${assignedTo}`,
+      role: "eq.technician",
+      active: "eq.true",
+      limit: "1",
+    });
+    const profileResponse = await fetch(`${baseUrl}/rest/v1/profiles?${profileQuery}`, { headers, cache: "no-store" });
+    if (!profileResponse.ok) return { technicianName: null, technicianPhone: null };
+    const profiles = (await profileResponse.json()) as { full_name?: unknown; phone?: unknown }[];
+    const profile = profiles[0];
+    if (!profile) return { technicianName: null, technicianPhone: null };
+
+    const technicianName = typeof profile.full_name === "string" && profile.full_name.trim() ? profile.full_name.trim() : null;
+    const rawPhone = typeof profile.phone === "string" ? profile.phone.trim() : "";
+    const technicianPhone = phonePattern.test(rawPhone) ? rawPhone : null;
+    return { technicianName, technicianPhone };
+  } catch {
+    return { technicianName: null, technicianPhone: null };
+  }
+}
+
 export async function lookupEnquiry(rawCode: string): Promise<LookupResult> {
   const code = rawCode.trim().toUpperCase();
   if (!codePattern.test(code)) return { kind: "not-found" };
@@ -80,8 +118,9 @@ export async function lookupEnquiry(rawCode: string): Promise<LookupResult> {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) return { kind: "unavailable" };
 
+  const baseUrl = supabaseUrl.replace(/\/$/, "");
   try {
-    const response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/lookup_enquiry`, {
+    const response = await fetch(`${baseUrl}/rest/v1/rpc/lookup_enquiry`, {
       method: "POST",
       headers: {
         apikey: serviceKey,
@@ -94,7 +133,15 @@ export async function lookupEnquiry(rawCode: string): Promise<LookupResult> {
     if (!response.ok) return { kind: "unavailable" };
 
     const enquiry = parseEnquiry(await response.json());
-    return enquiry ? { kind: "found", enquiry } : { kind: "not-found" };
+    if (!enquiry) return { kind: "not-found" };
+
+    if (activeTechnicianStatuses.has(enquiry.status) && (!enquiry.technician_name || !enquiry.technician_phone)) {
+      const contact = await fetchAssignedTechnicianContact(baseUrl, serviceKey, enquiry.code);
+      if (!enquiry.technician_name && contact.technicianName) enquiry.technician_name = contact.technicianName;
+      if (!enquiry.technician_phone && contact.technicianPhone) enquiry.technician_phone = contact.technicianPhone;
+    }
+
+    return { kind: "found", enquiry };
   } catch {
     return { kind: "unavailable" };
   }

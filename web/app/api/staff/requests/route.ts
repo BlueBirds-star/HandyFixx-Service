@@ -47,7 +47,22 @@ export async function POST(request: Request) {
       patch = { status: "assigned", assigned_to: technician.id };
     } else return NextResponse.json({ error: "This request can no longer be changed that way." }, { status: 409 });
   } else {
-    if (current.assigned_to !== staff.profile.id) return NextResponse.json({ error: "You can only update a job assigned to you." }, { status: 403 });
+    if (current.assigned_to !== staff.profile.id) {
+      return NextResponse.json({ error: action === "delete" ? "You can only delete a job assigned to you." : "You can only update a job assigned to you." }, { status: 403 });
+    }
+    if (action === "delete") {
+      if (current.status !== "done") return NextResponse.json({ error: "Only completed jobs can be deleted." }, { status: 409 });
+      const deleteQuery = new URLSearchParams({ id: `eq.${enquiryId}`, assigned_to: `eq.${staff.profile.id}`, status: "eq.done" });
+      let deleteResponse = await dbRequest(`${base}?${deleteQuery}`, staff.accessToken, config.anonKey, { method: "DELETE" });
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!deleteResponse.ok && (deleteResponse.status === 401 || deleteResponse.status === 403) && serviceKey) {
+        deleteResponse = await dbRequest(`${base}?${deleteQuery}`, serviceKey, serviceKey, { method: "DELETE" });
+      }
+      if (!deleteResponse.ok) return NextResponse.json({ error: "The job details could not be deleted. Refresh the page and try again." }, { status: deleteResponse.status === 401 ? 401 : 409 });
+      const deletedRows = (await deleteResponse.json()) as unknown[];
+      if (!deletedRows.length) return NextResponse.json({ error: "The job changed. Refresh the page and try again." }, { status: 409 });
+      return NextResponse.json({ ok: true });
+    }
     if (action === "decline" && current.status === "assigned") patch = { status: "reassignment_needed", assigned_to: null };
     else if (action === "accept" && current.status === "assigned") patch = { status: "confirmed" };
     else if (action !== "advance") return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
