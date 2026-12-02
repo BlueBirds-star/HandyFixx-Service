@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { PrivacyDecisionButtons } from "@/components/privacy-decision-buttons";
 import { businessFacts, contact } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
       <main className="privacy-page section-wrap">
-        <Link className="tracking-home-link" href="/request">← Back to request form</Link>
+        <Link className="tracking-home-link" href="/">← Back to home</Link>
         <article className="privacy-page__content">
           <p className="eyebrow">Your information</p>
           <h1>Privacy Policy</h1>
@@ -37,6 +38,7 @@ export default function PrivacyPage() {
 
           <h2>More information</h2>
           <p>Read the <a href="https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf" target="_blank" rel="noreferrer">Nigeria Data Protection Act 2023</a>. This notice may be updated when our request process or data handling changes.</p>
+          <PrivacyDecisionButtons />
         </article>
       </main>
     </>

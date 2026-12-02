@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import { sendCustomerSms } from "@/lib/customer-sms";
 import { consumeRateLimit, readJsonBody } from "@/lib/security";
+import { cookies } from "next/headers";
+import { privacyConsentCookieName, privacyPolicyVersion } from "@/lib/privacy-consent";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+0-9() .-]+$/;
 
 export async function POST(request: Request) {
+  const consent = (await cookies()).get(privacyConsentCookieName)?.value;
+  if (consent !== privacyPolicyVersion) {
+    return NextResponse.json({ error: "Please read and accept the Privacy Policy before sending a request." }, { status: 403 });
+  }
+
   const parsed = await readJsonBody(request, 12_288);
   if (!parsed.ok) {
     return NextResponse.json({ error: "Please check the form and try again." }, { status: 400 });
