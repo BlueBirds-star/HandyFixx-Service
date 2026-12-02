@@ -908,10 +908,19 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 .privacy-modal__footer .privacy-decision__actions { margin-top: 0; }
 .privacy-modal__footer .enquiry-form__error { margin: 0 0 12px; }
 
+.request-page__track-link { display: none; }
+
 @media (max-width: 520px) {
   .privacy-modal-backdrop { padding: 12px; }
   .privacy-modal { max-height: 92dvh; }
   .privacy-modal__header, .privacy-modal__body, .privacy-modal__footer { padding-inline: 16px; }
   .privacy-decision__actions { align-items: stretch; flex-direction: column; }
   .privacy-decision__actions .button, .privacy-decision__decline { width: 100%; }
+}
+
+@media (max-width: 760px) {
+  .header-quick-link--track { display: none; }
+  .request-page__track-link { width: fit-content; min-height: 42px; margin-top: 8px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #0e7490; border-radius: 5px; background: #0e7490; color: #fff; font-size: 14px; font-weight: 750; text-decoration: none; }
+  .request-page__track-link:hover { color: #fff; filter: brightness(.94); }
+  .request-page__track-link:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
 }

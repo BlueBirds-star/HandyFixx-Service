@@ -23,6 +23,9 @@ export default function RequestPage() {
               <h1>Tell us what needs fixing.</h1>
               <p>{homepageCopy.pricingNote} Share a few details and HandyFix will follow up about your visit.</p>
               <p>HandyFix serves Benin City and nearby areas. Add the job address so the team can confirm your visit.</p>
+              <Link className="request-page__track-link" href="/track">
+                Track job progress <span aria-hidden="true">→</span>
+              </Link>
               <div className="request-page__contact">
                 <strong>Need urgent help?</strong>
                 <span>Call {contact.emergencyNumber} (calls only, {contact.emergencyHours}).</span>
