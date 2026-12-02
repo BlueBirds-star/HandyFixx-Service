@@ -1,6 +1,6 @@
 export const contact = {
-  emergencyNumber: "0901153407",
-  emergencyHref: "tel:0901153407",
+  emergencyNumber: "09011534607",
+  emergencyHref: "tel:09011534607",
   emergencyHours: "8:00 a.m.–6:00 p.m.",
   whatsappNumber: "0903 332 1799",
   whatsappHref: "https://wa.me/2349033321799",
@@ -101,7 +101,7 @@ export const faqs = [
   {
     question: "What should I do if a socket is sparking?",
     answer:
-      "Keep people away and do not touch the socket, connected appliance or exposed wires. If there is fire or immediate danger, leave the area and contact emergency services. HandyFix's call-only emergency line is 0901153407, open 8:00 a.m.–6:00 p.m.",
+      "Keep people away and do not touch the socket, connected appliance or exposed wires. If there is fire or immediate danger, leave the area and contact emergency services. HandyFix's call-only emergency line is 09011534607, open 8:00 a.m.–6:00 p.m.",
   },
   {
     question: "How much does a repair or emergency call-out cost?",
