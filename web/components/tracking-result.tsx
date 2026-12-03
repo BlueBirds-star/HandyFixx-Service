@@ -11,6 +11,7 @@ const statusLabels: Record<string, string> = {
   reassignment_needed: "Being reassigned",
   on_the_way: "On the way",
   on_site: "Technician on site",
+  payment_confirmed: "Payment received",
   working: "Work in progress",
   approval_pending: "Waiting for your approval",
   completion_approved: "Completion approved",

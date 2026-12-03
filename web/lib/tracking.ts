@@ -27,8 +27,8 @@ export type LookupResult =
 
 const codePattern = /^HF-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{7}$/;
 const phonePattern = /^[+0-9() .-]{7,30}$/;
-const activeTechnicianStatuses = new Set(["assigned", "confirmed", "on_the_way", "on_site", "working", "approval_pending", "completion_approved"]);
-const statuses = new Set(["new", "accepted", "assigned", "confirmed", "reassignment_needed", "on_the_way", "on_site", "working", "approval_pending", "completion_approved", "done", "declined", "deleted"]);
+const activeTechnicianStatuses = new Set(["assigned", "confirmed", "on_the_way", "on_site", "payment_confirmed", "working", "approval_pending", "completion_approved"]);
+const statuses = new Set(["new", "accepted", "assigned", "confirmed", "reassignment_needed", "on_the_way", "on_site", "payment_confirmed", "working", "approval_pending", "completion_approved", "done", "declined", "deleted"]);
 
 function isTimestamp(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));

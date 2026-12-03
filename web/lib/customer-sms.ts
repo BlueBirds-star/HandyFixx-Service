@@ -68,6 +68,7 @@ export function customerStatusSms(code: string, status: string): string | null {
     confirmed: "Your technician accepted the HandyFix job.",
     on_the_way: "Your HandyFix technician is on the way.",
     on_site: "Your HandyFix technician has arrived on site.",
+    payment_confirmed: "HandyFix confirmed payment. Work can now begin on your request.",
     working: "Work has started on your HandyFix request.",
     approval_pending: "Your technician marked the work complete. Please review it and approve completion in Track Job Progress.",
     done: "Work on your HandyFix request is complete.",

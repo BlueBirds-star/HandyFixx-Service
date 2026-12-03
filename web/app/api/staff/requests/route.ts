@@ -55,10 +55,11 @@ export async function POST(request: Request) {
     else if (action === "delete" && current.status === "reassignment_needed") {
       return deleteEnquiryRecord(base, new URLSearchParams({ id: `eq.${enquiryId}`, status: "eq.reassignment_needed" }), staff.accessToken, config.anonKey);
     }
-    else if (action === "delete" && ["accepted", "assigned", "confirmed", "on_the_way", "on_site", "working", "approval_pending", "completion_approved", "done", "declined"].includes(current.status)) {
+    else if (action === "delete" && ["accepted", "assigned", "confirmed", "on_the_way", "on_site", "payment_confirmed", "working", "approval_pending", "completion_approved", "done", "declined"].includes(current.status)) {
       return deleteEnquiryRecord(base, new URLSearchParams({ id: `eq.${enquiryId}`, status: `eq.${current.status}` }), staff.accessToken, config.anonKey);
     }
-    else if (action === "unassign" && current.assigned_to && ["assigned", "confirmed", "on_the_way", "on_site", "working", "approval_pending", "completion_approved"].includes(current.status)) patch = { status: "reassignment_needed", assigned_to: null };
+    else if (action === "confirm_payment" && current.status === "on_site" && current.assigned_to) patch = { status: "payment_confirmed" };
+    else if (action === "unassign" && current.assigned_to && ["assigned", "confirmed", "on_the_way", "on_site", "payment_confirmed", "working", "approval_pending", "completion_approved"].includes(current.status)) patch = { status: "reassignment_needed", assigned_to: null };
     else if (action === "assign" && ["accepted", "reassignment_needed"].includes(current.status) && isId(values.technicianId)) {
       const profileQuery = new URLSearchParams({ select: "id,skill,active,role", id: `eq.${values.technicianId}`, limit: "1" });
       const profileResponse = await fetch(`${config.url}/rest/v1/profiles?${profileQuery}`, { headers, cache: "no-store" });
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
     else if (action === "accept" && current.status === "assigned") patch = { status: "confirmed" };
     else if (action !== "advance") return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
     else {
-      const nextByStatus: Record<string, string> = { confirmed: "on_the_way", on_the_way: "on_site", on_site: "working", working: "approval_pending", completion_approved: "done" };
+      const nextByStatus: Record<string, string> = { confirmed: "on_the_way", on_the_way: "on_site", payment_confirmed: "working", working: "approval_pending", completion_approved: "done" };
       if (values.nextStatus !== nextByStatus[current.status]) return NextResponse.json({ error: "This job cannot move to that step." }, { status: 409 });
       patch = { status: nextByStatus[current.status] };
     }

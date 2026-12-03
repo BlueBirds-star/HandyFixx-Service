@@ -18,6 +18,8 @@ The additive migration `migrations/20261211000000_admin_delete_declined_job.sql`
 
 The additive migration `migrations/20261212000000_technician_on_site_phase.sql` adds the `on_site` ("Technician is on site") status phase between `on_the_way` and `working` across status checks, RLS, transition guards, timeline updates, and tracking lookups.
 
+The additive migration `migrations/20261219000000_admin_payment_confirmation.sql` inserts an admin-confirmed payment phase after `on_site`. Technicians cannot move a request to `working` until an administrator confirms payment; the confirmation is recorded in the customer timeline and status checks.
+
 The additive migration `migrations/20261213000000_hide_technician_decline_from_customer.sql` keeps technician declines (`reassignment_needed`) hidden from the customer's tracking page while allowing administrators to decline requests (which notifies the customer).
 
 The additive migrations `migrations/20261206000000_customer_technician_contact.sql` and `migrations/20261210000000_tracking_technician_contact.sql` store technician phone numbers and expose the assigned technician's name and phone number on the customer's tracking page while the job is assigned or in progress.

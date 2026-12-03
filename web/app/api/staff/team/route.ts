@@ -98,7 +98,7 @@ export async function PUT(request: Request) {
     if (!currentProfile) return NextResponse.json({ error: "The technician could not be found." }, { status: 404 });
 
     if (!active && currentProfile.active) {
-      const activeJobQuery = new URLSearchParams({ select: "id", assigned_to: `eq.${technicianId}`, status: "in.(assigned,confirmed,on_the_way,on_site,working)", limit: "1" });
+      const activeJobQuery = new URLSearchParams({ select: "id", assigned_to: `eq.${technicianId}`, status: "in.(assigned,confirmed,on_the_way,on_site,payment_confirmed,working)", limit: "1" });
       const activeJobsResponse = await fetch(`${config.url}/rest/v1/enquiries?${activeJobQuery}`, { headers: serviceHeaders, cache: "no-store" });
       if (!activeJobsResponse.ok) return NextResponse.json({ error: "Assigned jobs could not be checked. Please try again." }, { status: 502 });
       const activeJobs = (await activeJobsResponse.json()) as { id: string }[];
@@ -170,7 +170,7 @@ export async function DELETE(request: Request) {
 
   const serviceHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
   const profileQuery = new URLSearchParams({ select: "id", id: `eq.${technicianId}`, role: "eq.technician" });
-  const activeJobQuery = new URLSearchParams({ select: "id", assigned_to: `eq.${technicianId}`, status: "in.(assigned,confirmed,on_the_way,on_site,working)", limit: "1" });
+  const activeJobQuery = new URLSearchParams({ select: "id", assigned_to: `eq.${technicianId}`, status: "in.(assigned,confirmed,on_the_way,on_site,payment_confirmed,working)", limit: "1" });
   try {
     const profileResponse = await fetch(`${config.url}/rest/v1/profiles?${profileQuery}`, { headers: serviceHeaders, cache: "no-store" });
     if (!profileResponse.ok) return NextResponse.json({ error: "The technician account could not be checked." }, { status: 502 });
