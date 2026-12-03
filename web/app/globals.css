@@ -608,6 +608,13 @@ h1, h2, h3 { font-family: var(--font-jakarta), sans-serif; }
 }
 .hero--background .button--primary:hover,
 .hero--background .button--quiet:hover { background: rgb(255 255 255 / .16); }
+.hero-contact-options { position: relative; }
+.hero-contact-options > summary { list-style: none; cursor: pointer; }
+.hero-contact-options > summary::-webkit-details-marker { display: none; }
+.hero-contact-options__menu { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; min-width: 160px; padding: 6px; display: grid; gap: 2px; border: 1px solid rgb(255 255 255 / .3); border-radius: 8px; background: #102024; box-shadow: 0 12px 28px rgb(0 0 0 / .3); text-align: left; }
+.hero-contact-options__menu a { padding: 10px 12px; border-radius: 5px; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+.hero-contact-options__menu a:hover, .hero-contact-options__menu a:focus-visible { background: rgb(255 255 255 / .14); }
+.hero-contact-options__menu a:focus-visible { outline: 2px solid var(--highlight); outline-offset: -2px; }
 @keyframes hero-kens-burns {
   from { transform: scale(1) translate(0, 0); }
   to { transform: scale(1.06) translate(-1%, -1%); }

@@ -40,7 +40,13 @@ export default function Home() {
           <p className="hero__copy">{homepageCopy.description}</p>
           <div className="hero__actions">
             <Link className="button button--primary" href="/request">{homepageCopy.primaryAction}</Link>
-            <a className="button button--quiet" href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp us</a>
+            <details className="hero-contact-options">
+              <summary className="button button--quiet">Contact us</summary>
+              <div className="hero-contact-options__menu" aria-label="Choose a contact method">
+                <a href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a>
+                <a href="https://t.me/+2349033321799" target="_blank" rel="noreferrer">Telegram</a>
+              </div>
+            </details>
           </div>
           <p className="hero__note">{homepageCopy.arrivalNote}</p>
         </div>
