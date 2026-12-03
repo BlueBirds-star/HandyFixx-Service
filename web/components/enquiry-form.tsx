@@ -97,7 +97,7 @@ export function EnquiryForm() {
         <input name="isEmergency" type="checkbox" />
         <span>
           <strong>Is this an emergency?</strong>
-          <small>If a socket is sparking, keep clear and do not touch the socket, connected appliances or exposed wires. If there is a fire or immediate danger, leave the area and contact emergency services. For urgent HandyFix help, call {contact.emergencyNumber} (calls only, {contact.emergencyHours}). Emergency call-outs cost more; the price is discussed after the technician sees the job.</small>
+          <small>If a socket is sparking, keep clear and do not touch the socket, connected appliances or exposed wires. If there is a fire or immediate danger, leave the area and contact emergency services. For urgent HandyFix help, call {contact.emergencyNumber} (calls only, {contact.emergencyHours}). Emergency call-outs cost extra. A technician travel and inspection fee also applies and depends on your location; confirm applicable charges before requesting a visit.</small>
         </span>
       </label>
       <label className="enquiry-form__consent">

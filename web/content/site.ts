@@ -24,7 +24,7 @@ export const homepageCopy = {
   primaryAction: "Request a visit",
   serviceArea: "Serving Benin City and environs",
   arrivalNote: "Typical arrival within Benin City: about 30 minutes.",
-  pricingNote: "We see the job first, then tell you the cost.",
+  pricingNote: "A technician travel and inspection fee applies and depends on your location. After inspection, HandyFix will discuss the repair price. Emergency call-outs cost extra; confirm applicable charges before requesting a visit.",
   footer: "HandyFix Services provides electrical and plumbing repairs in Benin City and nearby areas.",
 } as const;
 
@@ -34,7 +34,7 @@ export const emergencyCopy = {
   callLabel: "Call the emergency line",
   hours: "Calls only, 8:00 a.m.–6:00 p.m.",
   costNote:
-    "Emergency call-outs cost more. The price is discussed after the technician has seen the job.",
+    "A technician travel and inspection fee applies and depends on your location. After inspection, HandyFix will discuss the repair price. Emergency call-outs cost extra; contact HandyFix to confirm applicable charges before requesting a visit.",
 } as const;
 
 export const services = [
@@ -106,12 +106,12 @@ export const faqs = [
   {
     question: "How much does a repair or emergency call-out cost?",
     answer:
-      "HandyFix does not give a price before seeing the job. Emergency call-outs cost more. The price is discussed after the technician has seen the work; the chatbot cannot provide an amount or estimate.",
+      "A technician travel and inspection fee applies before a repair quote is given. The fee depends on your location. After inspecting the work, the technician will discuss the repair price with you. Emergency call-outs cost extra. Contact HandyFix to confirm the applicable visit and emergency charges before requesting a visit.",
   },
   {
     question: "Can I pay online, and is the work guaranteed?",
     answer:
-      "The website does not accept online payments. HandyFix has no guarantee policy, so the chatbot must not promise a warranty or refund.",
+      "The website does not accept online payments. HandyFix does not offer a stated warranty or guarantee, and refunds are not promised. If you have a concern about completed work, contact HandyFix directly.",
   },
   {
     question: "How do I request or track a visit?",
