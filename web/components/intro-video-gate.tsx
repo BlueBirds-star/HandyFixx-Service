@@ -1,6 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+
+const introSeenKey = "handyfix-intro-seen";
 
 export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; afterIntro?: ReactNode }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -9,11 +11,21 @@ export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; 
   const [needsPlaybackGesture, setNeedsPlaybackGesture] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
 
+  const closeIntro = useCallback(() => {
+    window.localStorage.setItem(introSeenKey, "1");
+    setIsOpen(false);
+  }, []);
+
   useLayoutEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("skipIntro") === "1") {
+      window.localStorage.setItem(introSeenKey, "1");
       url.searchParams.delete("skipIntro");
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+      setIsOpen(false);
+      return;
+    }
+    if (window.localStorage.getItem(introSeenKey) === "1") {
       setIsOpen(false);
       return;
     }
@@ -42,7 +54,7 @@ export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; 
       );
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") closeIntro();
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -50,7 +62,7 @@ export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; 
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [closeIntro, isOpen]);
 
   function toggleMute() {
     const video = videoRef.current;
@@ -83,7 +95,7 @@ export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; 
             playsInline
             controls
             preload="auto"
-            onEnded={() => setIsOpen(false)}
+            onEnded={closeIntro}
             onError={() => setPlaybackError(true)}
             onPlaying={() => setNeedsPlaybackGesture(false)}
             aria-label="HandyFix Services introduction video"
@@ -95,7 +107,7 @@ export function IntroVideoGate({ children, afterIntro }: { children: ReactNode; 
             <button className="intro-gate__button intro-gate__button--quiet" type="button" onClick={toggleMute}>
               {isMuted ? "Turn sound on" : "Mute sound"}
             </button>
-            <button className="intro-gate__button" type="button" onClick={() => setIsOpen(false)}>
+            <button className="intro-gate__button" type="button" onClick={closeIntro}>
               {playbackError ? "Continue to website" : "Skip intro"}
             </button>
           </div>
