@@ -9,7 +9,9 @@ export const metadata: Metadata = {
   description: "Send HandyFix Services a plumbing or electrical repair request in Benin City.",
 };
 
-export default function RequestPage() {
+export default async function RequestPage({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
+  const requestedService = (await searchParams).service;
+  const initialService = requestedService === "Electrical" || requestedService === "Plumbing" ? requestedService : "";
   return (
     <>
       <SiteHeader variant="theme-only" hideBrandName />
@@ -31,7 +33,7 @@ export default function RequestPage() {
               </div>
             </header>
             <section className="request-page__panel" aria-label="Visit request form">
-              <EnquiryForm />
+              <EnquiryForm initialService={initialService} />
             </section>
           </div>
       </main>

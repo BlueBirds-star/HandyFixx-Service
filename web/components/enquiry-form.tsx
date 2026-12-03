@@ -6,7 +6,7 @@ import { PrivacyPolicySections } from "@/components/privacy-policy-content";
 
 type RequestResult = { code: string; trackingUrl: string; smsStatus?: string };
 
-export function EnquiryForm() {
+export function EnquiryForm({ initialService = "" }: { initialService?: "Plumbing" | "Electrical" | "" }) {
   const [result, setResult] = useState<RequestResult | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +77,7 @@ export function EnquiryForm() {
         <label>Phone number<input name="phone" type="tel" autoComplete="tel" inputMode="tel" pattern="[+0-9() .-]{7,30}" title="Enter a valid Nigerian phone number, including its area or country code if needed." required minLength={7} maxLength={30} /></label>
         <label>Address<input name="address" autoComplete="street-address" required maxLength={500} /></label>
         <label>Service
-          <select name="service" defaultValue="" required>
+          <select name="service" defaultValue={initialService} required>
             <option value="" disabled>Choose a service</option>
             <option value="Plumbing">Plumbing</option>
             <option value="Electrical">Electrical</option>

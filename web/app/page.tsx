@@ -67,7 +67,7 @@ export default function Home() {
         <div className="service-grid">
           {services.map((service) => <article className="service-card" key={service.name}>
             <div className="service-card__image"><Image src={service.image} alt={service.alt} fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
-            <div className="service-card__body"><h3>{service.name}</h3><p>{service.description}</p><Link href="/request">Request a visit <span aria-hidden="true">→</span></Link></div>
+            <div className="service-card__body"><h3>{service.name}</h3><p>{service.description}</p><Link href={`/request?service=${service.name.startsWith("Electrical") ? "Electrical" : "Plumbing"}`}>Request a visit <span aria-hidden="true">→</span></Link></div>
           </article>)}
         </div>
       </section>
