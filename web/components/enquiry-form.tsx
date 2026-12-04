@@ -57,6 +57,11 @@ export function EnquiryForm() {
   }
 
   if (result) {
+    const whatsappMessage = encodeURIComponent(
+      `Hello HandyFix, I have submitted a visit request. My tracking code is ${result.code}. Please confirm you received it.`,
+    );
+    const whatsappNotifyUrl = `${contact.whatsappHref}?text=${whatsappMessage}`;
+
     return (
       <div className="enquiry-success" role="status" aria-live="polite">
         <span className="enquiry-success__icon" aria-hidden="true">✓</span>
@@ -67,6 +72,8 @@ export function EnquiryForm() {
         {result.smsStatus === "submitted" && <p>SMS updates are enabled for this request. We’ll send further updates to this number.</p>}
         {(result.smsStatus === "failed" || result.smsStatus === "not_configured") && <p>SMS updates are temporarily unavailable. You can still follow your request using the tracking code above.</p>}
         <a className="button button--primary" href={result.trackingUrl}>View your request updates</a>
+        <a className="button button--quiet" href={whatsappNotifyUrl} target="_blank" rel="noreferrer">Notify the admin on WhatsApp</a>
+        <p>Send this WhatsApp message to notify the admin about your request. Your tracking code is included automatically.</p>
         <p className="enquiry-success__help">For urgent help, call {" "}
           <a href={contact.emergencyHref}>{contact.emergencyNumber}</a> (calls only, {contact.emergencyHours}).
         </p>
@@ -117,6 +124,7 @@ export function EnquiryForm() {
       <button className="button button--primary enquiry-form__submit" type="submit" disabled={submitting}>
         {submitting ? "Sending request…" : "Send request"}
       </button>
+      <p className="enquiry-form__privacy">After sending your request, message the admin on WhatsApp to let them know. We’ll provide a ready-to-send message with your tracking code.</p>
       <p className="enquiry-form__privacy">SMS updates are sent only if you opt in above. You can contact HandyFix to stop receiving updates.</p>
     </form>
   );
