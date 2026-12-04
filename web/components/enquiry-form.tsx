@@ -73,7 +73,8 @@ export function EnquiryForm() {
         {(result.smsStatus === "failed" || result.smsStatus === "not_configured") && <p>SMS updates are temporarily unavailable. You can still follow your request using the tracking code above.</p>}
         <a className="button button--primary" href={result.trackingUrl}>View your request updates</a>
         <a className="button button--quiet" href={whatsappNotifyUrl} target="_blank" rel="noreferrer">Notify the admin on WhatsApp</a>
-        <p>Send this WhatsApp message to notify the admin about your request. Your tracking code is included automatically.</p>
+        <a className="button button--quiet" href={contact.telegramHref} target="_blank" rel="noreferrer">Notify the admin on Telegram</a>
+        <p>Send a WhatsApp or Telegram message to notify the admin. Your tracking code is included in the WhatsApp message; add it yourself if you use Telegram.</p>
         <p className="enquiry-success__help">For urgent help, call {" "}
           <a href={contact.emergencyHref}>{contact.emergencyNumber}</a> (calls only, {contact.emergencyHours}).
         </p>
@@ -124,7 +125,7 @@ export function EnquiryForm() {
       <button className="button button--primary enquiry-form__submit" type="submit" disabled={submitting}>
         {submitting ? "Sending request…" : "Send request"}
       </button>
-      <p className="enquiry-form__privacy">After sending your request, message the admin on WhatsApp to let them know. We’ll provide a ready-to-send message with your tracking code.</p>
+      <p className="enquiry-form__privacy">After sending your request, message the admin on <a href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a> or <a href={contact.telegramHref} target="_blank" rel="noreferrer">Telegram</a> to let them know. We’ll provide your tracking code so you can include it in your message.</p>
       <p className="enquiry-form__privacy">SMS updates are sent only if you opt in above. You can contact HandyFix to stop receiving updates.</p>
     </form>
   );

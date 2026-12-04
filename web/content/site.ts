@@ -4,6 +4,7 @@ export const contact = {
   emergencyHours: "8:00 a.m.–6:00 p.m.",
   whatsappNumber: "0903 332 1799",
   whatsappHref: "https://wa.me/2349033321799",
+  telegramHref: "https://t.me/+2349033321799",
 } as const;
 
 export const businessFacts = {
