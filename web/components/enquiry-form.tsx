@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { contact } from "@/content/site";
 import { PrivacyPolicySections } from "@/components/privacy-policy-content";
 
-type RequestResult = { code: string; trackingUrl: string; smsStatus?: string };
+type RequestResult = { code: string; trackingUrl: string; smsStatus?: string; adminNotificationStatus?: string };
 
 export function EnquiryForm() {
   const [selectedService, setSelectedService] = useState<"Plumbing" | "Electrical" | "">("");
@@ -42,12 +42,12 @@ export function EnquiryForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const body: { code?: string; error?: string; smsStatus?: string } = await response.json();
+      const body: { code?: string; error?: string; smsStatus?: string; adminNotificationStatus?: string } = await response.json();
       if (!response.ok || !body.code) {
         setError(body.error ?? "We couldn’t send your request. Please try again.");
         return;
       }
-      setResult({ code: body.code, trackingUrl: `/track/${body.code}`, smsStatus: body.smsStatus });
+      setResult({ code: body.code, trackingUrl: `/track/${body.code}`, smsStatus: body.smsStatus, adminNotificationStatus: body.adminNotificationStatus });
       form.reset();
     } catch {
       setError("We couldn’t connect. Your details are still here; please try again.");
@@ -71,6 +71,7 @@ export function EnquiryForm() {
         <p className="enquiry-success__code">{result.code}</p>
         {result.smsStatus === "submitted" && <p>SMS updates are enabled for this request. We’ll send further updates to this number.</p>}
         {(result.smsStatus === "failed" || result.smsStatus === "not_configured") && <p>SMS updates are temporarily unavailable. You can still follow your request using the tracking code above.</p>}
+        {result.adminNotificationStatus !== "submitted" && <p role="status">Your request was received, but we couldn’t notify the team automatically. Please message the admin on WhatsApp or Telegram and include your tracking code.</p>}
         <a className="button button--primary" href={result.trackingUrl}>View your request updates</a>
         <a className="button button--quiet" href={whatsappNotifyUrl} target="_blank" rel="noreferrer">Notify the admin on WhatsApp</a>
         <a className="button button--quiet" href={contact.telegramHref} target="_blank" rel="noreferrer">Notify the admin on Telegram</a>

@@ -28,3 +28,7 @@ The floating HandyFix chat launcher is enabled when `NEXT_PUBLIC_BOTPRESS_CONFIG
 ## Google Maps
 
 The landing page embeds the Google Maps view for Benin City supplied for this project. The map is lazy-loaded and adapts to the page width.
+
+## n8n request notifications
+
+New visit requests are sent from the server to the n8n production webhook configured by `N8N_ENQUIRY_WEBHOOK_URL`. Add the webhook URL to local `.env.local` and the Vercel project environment settings. Keep it server-only; do not use a `NEXT_PUBLIC_` variable. The workflow should accept a JSON `POST` with `event: "enquiry.created"`, the request details, its tracking `code`, `trackingPath`, and `idempotencyKey`. Activate the n8n workflow after confirming the webhook node's production URL is configured. If the webhook is unavailable, HandyFix still saves the request and shows the customer a message to contact the team manually.

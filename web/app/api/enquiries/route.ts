@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendCustomerSms } from "@/lib/customer-sms";
+import { notifyEnquiryWebhook } from "@/lib/n8n-enquiry-webhook";
 import { consumeRateLimit, readJsonBody } from "@/lib/security";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -82,12 +83,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "We couldn’t confirm your request. Please try again or contact HandyFix." }, { status: 502 });
     }
 
-    const smsStatus = await sendCustomerSms({
-      phone,
-      consent: smsConsent,
-      message: `HandyFix: We received your ${String(service).toLowerCase()} request. Tracking code: ${code}.`,
-    });
-    return NextResponse.json({ code, smsStatus }, { status: 201 });
+    const [smsStatus, adminNotificationStatus] = await Promise.all([
+      sendCustomerSms({
+        phone,
+        consent: smsConsent,
+        message: `HandyFix: We received your ${String(service).toLowerCase()} request. Tracking code: ${code}.`,
+      }),
+      notifyEnquiryWebhook({
+        code,
+        fullName,
+        email,
+        address,
+        phone,
+        service: service as "Plumbing" | "Electrical",
+        jobDescription,
+        isEmergency,
+        smsConsent,
+      }),
+    ]);
+    return NextResponse.json({ code, smsStatus, adminNotificationStatus }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "We couldn’t send your request just now. Please try again or contact HandyFix." }, { status: 502 });
   }
